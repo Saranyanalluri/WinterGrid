@@ -13,8 +13,8 @@ PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 FRONTEND = ROOT / "frontend"
 
 
-def run(*args: str | Path, cwd: Path = ROOT) -> None:
-    subprocess.run(args, cwd=cwd, check=True)
+def run(*args: str | Path, cwd: Path = ROOT, env: dict[str, str] | None = None) -> None:
+    subprocess.run(args, cwd=cwd, env=env, check=True)
 
 
 def npm(*args: str) -> None:
@@ -68,6 +68,8 @@ def main() -> None:
     commands.add_parser("api", help="serve the local API on port 8080")
     commands.add_parser("web", help="serve the frontend on port 5173")
     commands.add_parser("check", help="run all checks that do not need Docker")
+    scenario = commands.add_parser("scenario", help="generate or validate synthetic scenarios")
+    scenario.add_argument("args", nargs=argparse.REMAINDER)
     database = commands.add_parser("db-check", help="list tables on the loopback DynamoDB endpoint")
     database.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
@@ -88,6 +90,13 @@ def main() -> None:
         run(PYTHON, "-m", "pytest", "-q")
         npm("test")
         npm("run", "build")
+    elif args.command == "scenario":
+        env = os.environ.copy()
+        python_path = [str(ROOT / "backend")]
+        if env.get("PYTHONPATH"):
+            python_path.append(env["PYTHONPATH"])
+        env["PYTHONPATH"] = os.pathsep.join(python_path)
+        run(PYTHON, "-m", "wintergrid.scenarios", *args.args, env=env)
     elif args.command == "db-check":
         if not 1 <= args.port <= 65535:
             parser.error("--port must be between 1 and 65535")

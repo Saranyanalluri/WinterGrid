@@ -19,3 +19,12 @@
 - Ran the full Windows regression after implementation. Pytest 72/72, Vitest 1/1, TypeScript and Vite production build, Ruff, and pip check passed. Ruff formatting passed for the eight new Python files.
 - Used installed Python 3.11.9 and Node.js 26.15.0. Node.js 24 was unavailable through the accessible installations and cache. The Node.js download host was unreachable and the installed `fnm` executable failed to run.
 - Compose configuration passed. DynamoDB Local runtime remained unavailable because the Docker engine pipe was missing and AWS CLI v2 was absent. Linux and hosted CI remain unverified. P2 has not started.
+
+## December 17, 2026 · P2
+
+- Added ten seeded synthetic presets using P1 models, UTC demand deadlines and future events, configurable resources and scarcity, and offline Haversine travel matrices with explicitly estimated durations.
+- Added versioned JSON import and export, a generate/validate CLI, and the [seed-42 demo and dataset guide](docs/DATASETS.md). Added validation for references, timeline, matrix consistency, and named preset conditions.
+- Verified the demo regenerates byte for byte and that the CLI rejects malformed JSON datasets. Generated 50 preset and seed combinations during a supplemental smoke run.
+- Ran the full regression on Windows with Python 3.11.9 and Node.js 26.15.0. Pytest 111/111, Vitest 1/1, Ruff, pip check, and the TypeScript/Vite build passed.
+- Observed local commit `959bfe3` appear during P2 with P0, P1, and initial P2 files. An unrelated untracked root file also appeared and was preserved. The session's read-only Git metadata prevented a P2 commit attempt. No remotes are configured.
+- DynamoDB Local connectivity, Linux execution, and hosted CI remain unverified. P3 has not started.

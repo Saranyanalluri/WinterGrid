@@ -1,0 +1,998 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "generator_version": "1.0.0",
+    "classification": "synthetic",
+    "region": "Delhi area, India",
+    "provenance": "seeded fiction; no external records",
+    "preset": "small",
+    "seed": 42,
+    "as_of": "2026-12-17T06:00:00Z"
+  },
+  "config": {
+    "resources": [
+      {
+        "id": "blanket",
+        "name": "Blanket",
+        "unit": "item",
+        "grams_per_unit": 900,
+        "min_demand": 4,
+        "max_demand": 18
+      },
+      {
+        "id": "winter-kit",
+        "name": "Winter kit",
+        "unit": "kit",
+        "grams_per_unit": 1400,
+        "min_demand": 2,
+        "max_demand": 10
+      }
+    ],
+    "urgency": [
+      {
+        "level": "low",
+        "weight": 1,
+        "deadline_minutes": 720
+      },
+      {
+        "level": "normal",
+        "weight": 4,
+        "deadline_minutes": 480
+      },
+      {
+        "level": "high",
+        "weight": 3,
+        "deadline_minutes": 240
+      },
+      {
+        "level": "critical",
+        "weight": 1,
+        "deadline_minutes": 120
+      }
+    ],
+    "inventory_percent": null,
+    "vehicle_capacity": null,
+    "estimated_speed_kph": 25
+  },
+  "shelters": [
+    {
+      "id": "shelter-001",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 001",
+      "latitude_deg": 28.65381,
+      "longitude_deg": 77.164592
+    },
+    {
+      "id": "shelter-002",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 002",
+      "latitude_deg": 28.573278,
+      "longitude_deg": 77.247196
+    },
+    {
+      "id": "shelter-003",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 003",
+      "latitude_deg": 28.606048,
+      "longitude_deg": 77.182098
+    },
+    {
+      "id": "shelter-004",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 004",
+      "latitude_deg": 28.599256,
+      "longitude_deg": 77.168289
+    },
+    {
+      "id": "shelter-005",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 005",
+      "latitude_deg": 28.583434,
+      "longitude_deg": 77.238696
+    },
+    {
+      "id": "shelter-006",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 006",
+      "latitude_deg": 28.641482,
+      "longitude_deg": 77.161395
+    },
+    {
+      "id": "shelter-007",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 007",
+      "latitude_deg": 28.647397,
+      "longitude_deg": 77.205302
+    },
+    {
+      "id": "shelter-008",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 008",
+      "latitude_deg": 28.574165,
+      "longitude_deg": 77.153905
+    },
+    {
+      "id": "shelter-009",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 009",
+      "latitude_deg": 28.58228,
+      "longitude_deg": 77.178657
+    },
+    {
+      "id": "shelter-010",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Shelter 010",
+      "latitude_deg": 28.600495,
+      "longitude_deg": 77.216237
+    }
+  ],
+  "centers": [
+    {
+      "id": "center-001",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Collection Center 001",
+      "latitude_deg": 28.648907,
+      "longitude_deg": 77.153478
+    },
+    {
+      "id": "center-002",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Collection Center 002",
+      "latitude_deg": 28.643563,
+      "longitude_deg": 77.176062
+    }
+  ],
+  "resources": [
+    {
+      "id": "blanket",
+      "created_at": "2026-12-17T06:00:00Z",
+      "name": "Blanket",
+      "unit": "item",
+      "grams_per_unit": 900
+    },
+    {
+      "id": "winter-kit",
+      "created_at": "2026-12-17T06:00:00Z",
+      "name": "Winter kit",
+      "unit": "kit",
+      "grams_per_unit": 1400
+    }
+  ],
+  "demands": [
+    {
+      "request": {
+        "id": "demand-0001",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-001",
+        "resource_id": "blanket",
+        "requested_quantity": 10,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "critical",
+      "delivery_deadline": "2026-12-17T08:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0002",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-001",
+        "resource_id": "winter-kit",
+        "requested_quantity": 9,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0003",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-002",
+        "resource_id": "blanket",
+        "requested_quantity": 16,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0004",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-002",
+        "resource_id": "winter-kit",
+        "requested_quantity": 4,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "low",
+      "delivery_deadline": "2026-12-17T18:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0005",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-003",
+        "resource_id": "blanket",
+        "requested_quantity": 9,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "high",
+      "delivery_deadline": "2026-12-17T10:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0006",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-003",
+        "resource_id": "winter-kit",
+        "requested_quantity": 4,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0007",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-004",
+        "resource_id": "blanket",
+        "requested_quantity": 16,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0008",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-004",
+        "resource_id": "winter-kit",
+        "requested_quantity": 3,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "high",
+      "delivery_deadline": "2026-12-17T10:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0009",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-005",
+        "resource_id": "blanket",
+        "requested_quantity": 10,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0010",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-005",
+        "resource_id": "winter-kit",
+        "requested_quantity": 7,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0011",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-006",
+        "resource_id": "blanket",
+        "requested_quantity": 13,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "high",
+      "delivery_deadline": "2026-12-17T10:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0012",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-006",
+        "resource_id": "winter-kit",
+        "requested_quantity": 2,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0013",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-007",
+        "resource_id": "blanket",
+        "requested_quantity": 12,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "high",
+      "delivery_deadline": "2026-12-17T10:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0014",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-007",
+        "resource_id": "winter-kit",
+        "requested_quantity": 8,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0015",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-008",
+        "resource_id": "blanket",
+        "requested_quantity": 12,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0016",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-008",
+        "resource_id": "winter-kit",
+        "requested_quantity": 7,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0017",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-009",
+        "resource_id": "blanket",
+        "requested_quantity": 15,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0018",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-009",
+        "resource_id": "winter-kit",
+        "requested_quantity": 2,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0019",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-010",
+        "resource_id": "blanket",
+        "requested_quantity": 16,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    },
+    {
+      "request": {
+        "id": "demand-0020",
+        "created_at": "2026-12-17T06:00:00Z",
+        "version": 1,
+        "updated_at": "2026-12-17T06:00:00Z",
+        "shelter_id": "shelter-010",
+        "resource_id": "winter-kit",
+        "requested_quantity": 3,
+        "allocations": [],
+        "released_allocation_ids": []
+      },
+      "urgency": "normal",
+      "delivery_deadline": "2026-12-17T14:00:00Z"
+    }
+  ],
+  "inventory": [
+    {
+      "id": "inventory-0001",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "collection_center_id": "center-001",
+      "resource_id": "blanket",
+      "received_quantity": 71,
+      "reservations": []
+    },
+    {
+      "id": "inventory-0002",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "collection_center_id": "center-001",
+      "resource_id": "winter-kit",
+      "received_quantity": 27,
+      "reservations": []
+    },
+    {
+      "id": "inventory-0003",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "collection_center_id": "center-002",
+      "resource_id": "blanket",
+      "received_quantity": 70,
+      "reservations": []
+    },
+    {
+      "id": "inventory-0004",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "collection_center_id": "center-002",
+      "resource_id": "winter-kit",
+      "received_quantity": 26,
+      "reservations": []
+    }
+  ],
+  "volunteers": [
+    {
+      "id": "volunteer-001",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Volunteer 001",
+      "availability": "available",
+      "active_delivery_id": null
+    },
+    {
+      "id": "volunteer-002",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Volunteer 002",
+      "availability": "available",
+      "active_delivery_id": null
+    },
+    {
+      "id": "volunteer-003",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Volunteer 003",
+      "availability": "available",
+      "active_delivery_id": null
+    },
+    {
+      "id": "volunteer-004",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Volunteer 004",
+      "availability": "available",
+      "active_delivery_id": null
+    },
+    {
+      "id": "volunteer-005",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Volunteer 005",
+      "availability": "available",
+      "active_delivery_id": null
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "vehicle-001",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Vehicle 001",
+      "capacity_grams": 167108
+    },
+    {
+      "id": "vehicle-002",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Vehicle 002",
+      "capacity_grams": 85512
+    },
+    {
+      "id": "vehicle-003",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Vehicle 003",
+      "capacity_grams": 168571
+    },
+    {
+      "id": "vehicle-004",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Vehicle 004",
+      "capacity_grams": 68238
+    },
+    {
+      "id": "vehicle-005",
+      "created_at": "2026-12-17T06:00:00Z",
+      "version": 1,
+      "updated_at": "2026-12-17T06:00:00Z",
+      "name": "Synthetic Vehicle 005",
+      "capacity_grams": 104823
+    }
+  ],
+  "deliveries": [],
+  "events": [
+    {
+      "event_id": "event-weather",
+      "schema_version": 1,
+      "aggregate_id": "disruption-weather",
+      "aggregate_version": 1,
+      "timestamp": "2026-12-17T06:10:00Z",
+      "correlation_id": "correlation-weather",
+      "event_type": "disruption.recorded",
+      "payload": {
+        "kind": "weather",
+        "source": "synthetic",
+        "observed_at": "2026-12-17T06:10:00Z",
+        "description": "Fictional cold wave for a disruption replay exercise",
+        "source_reference": null
+      }
+    }
+  ],
+  "travel": {
+    "site_ids": [
+      "center-001",
+      "center-002",
+      "shelter-001",
+      "shelter-002",
+      "shelter-003",
+      "shelter-004",
+      "shelter-005",
+      "shelter-006",
+      "shelter-007",
+      "shelter-008",
+      "shelter-009",
+      "shelter-010"
+    ],
+    "distance_metres": [
+      [
+        0,
+        2283,
+        1214,
+        12426,
+        5524,
+        5707,
+        11054,
+        1131,
+        5060,
+        8311,
+        7806,
+        8155
+      ],
+      [
+        2283,
+        0,
+        1597,
+        10455,
+        4213,
+        4985,
+        9060,
+        1450,
+        2885,
+        8014,
+        6819,
+        6190
+      ],
+      [
+        1214,
+        1597,
+        0,
+        12050,
+        5579,
+        6077,
+        10656,
+        1406,
+        4036,
+        8917,
+        8071,
+        7782
+      ],
+      [
+        12426,
+        10455,
+        12050,
+        0,
+        7326,
+        8228,
+        1402,
+        11299,
+        9201,
+        9111,
+        6767,
+        4277
+      ],
+      [
+        5524,
+        4213,
+        5579,
+        7326,
+        0,
+        1545,
+        6071,
+        4428,
+        5125,
+        4488,
+        2664,
+        3390
+      ],
+      [
+        5707,
+        4985,
+        6077,
+        8228,
+        1545,
+        0,
+        7096,
+        4743,
+        6458,
+        3124,
+        2142,
+        4683
+      ],
+      [
+        11054,
+        9060,
+        10656,
+        1402,
+        6071,
+        7096,
+        0,
+        9930,
+        7824,
+        8343,
+        5864,
+        2900
+      ],
+      [
+        1131,
+        1450,
+        1406,
+        11299,
+        4428,
+        4743,
+        9930,
+        0,
+        4335,
+        7521,
+        6795,
+        7030
+      ],
+      [
+        5060,
+        2885,
+        4036,
+        9201,
+        5125,
+        6458,
+        7824,
+        4335,
+        0,
+        9565,
+        7694,
+        5323
+      ],
+      [
+        8311,
+        8014,
+        8917,
+        9111,
+        4488,
+        3124,
+        8343,
+        7521,
+        9565,
+        0,
+        2580,
+        6754
+      ],
+      [
+        7806,
+        6819,
+        8071,
+        6767,
+        2664,
+        2142,
+        5864,
+        6795,
+        7694,
+        2580,
+        0,
+        4191
+      ],
+      [
+        8155,
+        6190,
+        7782,
+        4277,
+        3390,
+        4683,
+        2900,
+        7030,
+        5323,
+        6754,
+        4191,
+        0
+      ]
+    ],
+    "duration_seconds": [
+      [
+        0,
+        329,
+        175,
+        1790,
+        796,
+        822,
+        1592,
+        163,
+        729,
+        1197,
+        1125,
+        1175
+      ],
+      [
+        329,
+        0,
+        230,
+        1506,
+        607,
+        718,
+        1305,
+        209,
+        416,
+        1155,
+        982,
+        892
+      ],
+      [
+        175,
+        230,
+        0,
+        1736,
+        804,
+        876,
+        1535,
+        203,
+        582,
+        1285,
+        1163,
+        1121
+      ],
+      [
+        1790,
+        1506,
+        1736,
+        0,
+        1055,
+        1185,
+        202,
+        1628,
+        1325,
+        1312,
+        975,
+        616
+      ],
+      [
+        796,
+        607,
+        804,
+        1055,
+        0,
+        223,
+        875,
+        638,
+        738,
+        647,
+        384,
+        489
+      ],
+      [
+        822,
+        718,
+        876,
+        1185,
+        223,
+        0,
+        1022,
+        683,
+        930,
+        450,
+        309,
+        675
+      ],
+      [
+        1592,
+        1305,
+        1535,
+        202,
+        875,
+        1022,
+        0,
+        1430,
+        1127,
+        1202,
+        845,
+        418
+      ],
+      [
+        163,
+        209,
+        203,
+        1628,
+        638,
+        683,
+        1430,
+        0,
+        625,
+        1084,
+        979,
+        1013
+      ],
+      [
+        729,
+        416,
+        582,
+        1325,
+        738,
+        930,
+        1127,
+        625,
+        0,
+        1378,
+        1108,
+        767
+      ],
+      [
+        1197,
+        1155,
+        1285,
+        1312,
+        647,
+        450,
+        1202,
+        1084,
+        1378,
+        0,
+        372,
+        973
+      ],
+      [
+        1125,
+        982,
+        1163,
+        975,
+        384,
+        309,
+        845,
+        979,
+        1108,
+        372,
+        0,
+        604
+      ],
+      [
+        1175,
+        892,
+        1121,
+        616,
+        489,
+        675,
+        418,
+        1013,
+        767,
+        973,
+        604,
+        0
+      ]
+    ],
+    "distance_method": "haversine",
+    "duration_method": "estimated_constant_speed",
+    "assumed_speed_kph": 25
+  },
+  "reservation_conflict": null,
+  "isolated_shelter_id": null
+}

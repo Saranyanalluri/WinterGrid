@@ -49,12 +49,16 @@ class TravelMatrix(Snapshot):
             for j, distance in enumerate(distances):
                 if distance != self.distance_metres[j][i]:
                     raise ValueError("travel distances must be symmetric")
-                if self.duration_seconds[i][j] != estimate_seconds(distance, self.assumed_speed_kph):
+                if self.duration_seconds[i][j] != estimate_seconds(
+                    distance, self.assumed_speed_kph
+                ):
                     raise ValueError("duration does not match the declared estimate method")
         return self
 
     @classmethod
     def build(cls, sites: tuple[Site, ...], speed_kph: int) -> Self:
+        if type(speed_kph) is not int or speed_kph <= 0:
+            raise ValueError("travel speed must be a positive integer")
         distances = tuple(
             tuple(
                 haversine_metres(a.latitude_deg, a.longitude_deg, b.latitude_deg, b.longitude_deg)

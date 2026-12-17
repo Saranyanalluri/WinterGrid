@@ -7,6 +7,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from wintergrid.domain.common import (
+    Aggregate,
     Id,
     Label,
     PositiveQuantity,
@@ -16,9 +17,21 @@ from wintergrid.domain.common import (
     Version,
 )
 from wintergrid.domain.delivery import Delivery, Vehicle, Volunteer, VolunteerAvailability
-from wintergrid.domain.events import DemandChanged, DisruptionEvent, DisruptionSource, VolunteerCancelled
+from wintergrid.domain.events import (
+    DemandChanged,
+    DisruptionEvent,
+    DisruptionSource,
+    VolunteerCancelled,
+)
 from wintergrid.domain.inventory import Inventory
-from wintergrid.domain.resources import Allocation, CollectionCenter, ResourceDemand, ResourceType, ResourceUnit, Shelter
+from wintergrid.domain.resources import (
+    Allocation,
+    CollectionCenter,
+    ResourceDemand,
+    ResourceType,
+    ResourceUnit,
+    Shelter,
+)
 
 from .travel import TravelMatrix, haversine_metres
 
@@ -90,12 +103,20 @@ class CapacityRange(Snapshot):
 class ScenarioConfig(Snapshot):
     resources: Annotated[tuple[ResourceSpec, ...], Field(min_length=1)] = (
         ResourceSpec(
-            id="blanket", name="Blanket", unit=ResourceUnit.ITEM, grams_per_unit=900,
-            min_demand=4, max_demand=18,
+            id="blanket",
+            name="Blanket",
+            unit=ResourceUnit.ITEM,
+            grams_per_unit=900,
+            min_demand=4,
+            max_demand=18,
         ),
         ResourceSpec(
-            id="winter-kit", name="Winter kit", unit=ResourceUnit.KIT, grams_per_unit=1400,
-            min_demand=2, max_demand=10,
+            id="winter-kit",
+            name="Winter kit",
+            unit=ResourceUnit.KIT,
+            grams_per_unit=1400,
+            min_demand=2,
+            max_demand=10,
         ),
     )
     urgency: Annotated[tuple[UrgencyWindow, ...], Field(min_length=1)] = (
@@ -118,11 +139,11 @@ class ScenarioConfig(Snapshot):
 
 
 class DatasetMetadata(Snapshot):
-    schema_version: Literal["1"] = "1"
+    schema_version: Annotated[int, Field(strict=True, ge=1, le=1)]
     generator_version: Literal["1.0.0"] = "1.0.0"
-    classification: Literal["synthetic"] = "synthetic"
+    classification: Literal["synthetic"]
     region: Literal["Delhi area, India"] = "Delhi area, India"
-    provenance: Literal["seeded fiction; no external records"] = "seeded fiction; no external records"
+    provenance: Literal["seeded fiction; no external records"]
     preset: Preset
     seed: Seed
     as_of: UtcTimestamp
@@ -160,12 +181,17 @@ class ReservationConflict(Snapshot):
             if demand is None:
                 raise ValueError("conflict references an unknown demand")
             committed = demand.allocate(
-                allocation, expected_version=attempt.expected_demand_version, at=allocation.created_at
+                allocation,
+                expected_version=attempt.expected_demand_version,
+                at=allocation.created_at,
             )
             ledger.reserve(
-                attempt.reservation_id, committed, allocation.id,
+                attempt.reservation_id,
+                committed,
+                allocation.id,
                 expected_version=self.expected_inventory_version,
-                expected_demand_version=committed.version, at=allocation.created_at,
+                expected_demand_version=committed.version,
+                at=allocation.created_at,
             )
         if first.allocation.quantity + second.allocation.quantity <= ledger.balance.available:
             raise ValueError("competing attempts must jointly exceed available stock")
@@ -200,11 +226,23 @@ class Scenario(Snapshot):
             raise ValueError("entity counts do not match the selected preset")
         demands = {item.request.id: item.request for item in self.demands}
         entities = (
-            *self.shelters, *self.centers, *self.resources, *self.inventory, *self.volunteers,
-            *self.vehicles, *self.deliveries, *(item.request for item in self.demands),
+            *self.shelters,
+            *self.centers,
+            *self.resources,
+            *self.inventory,
+            *self.volunteers,
+            *self.vehicles,
+            *self.deliveries,
+            *(item.request for item in self.demands),
         )
         if len({entity.id for entity in entities}) != len(entities):
             raise ValueError("duplicate entity ID")
+        if any(entity.created_at > self.metadata.as_of for entity in entities) or any(
+            entity.updated_at > self.metadata.as_of
+            for entity in entities
+            if isinstance(entity, Aggregate)
+        ):
+            raise ValueError("baseline entity timestamps must be on or before the snapshot time")
         self._validate_resources()
         self._validate_delivery_references(demands)
         self._validate_travel()
@@ -270,7 +308,8 @@ class Scenario(Snapshot):
         if len({delivery.reservation_id for delivery in self.deliveries}) != len(self.deliveries):
             raise ValueError("duplicate delivery reservation")
         active_deliveries = {
-            volunteer.active_delivery_id for volunteer in self.volunteers
+            volunteer.active_delivery_id
+            for volunteer in self.volunteers
             if volunteer.active_delivery_id is not None
         }
         if not active_deliveries <= {delivery.id for delivery in self.deliveries}:
@@ -294,13 +333,19 @@ class Scenario(Snapshot):
     def _validate_timeline(self, demands: dict[str, ResourceDemand]) -> None:
         if len({event.event_id for event in self.events}) != len(self.events):
             raise ValueError("duplicate event ID")
+        timestamps = [event.timestamp for event in self.events]
+        if timestamps != sorted(timestamps):
+            raise ValueError("scenario events must be in timestamp order")
         if not any(isinstance(event, DisruptionEvent) for event in self.events):
             raise ValueError("a scenario requires a synthetic disruption")
         volunteers = {volunteer.id: volunteer for volunteer in self.volunteers}
         for event in self.events:
             if event.timestamp <= self.metadata.as_of:
                 raise ValueError("scenario events must occur after the baseline snapshot")
-            if isinstance(event, DisruptionEvent) and event.payload.source is not DisruptionSource.SYNTHETIC:
+            if (
+                isinstance(event, DisruptionEvent)
+                and event.payload.source is not DisruptionSource.SYNTHETIC
+            ):
                 raise ValueError("disruption events must be synthetic")
             if isinstance(event, DemandChanged):
                 demand = demands.get(event.aggregate_id)
@@ -311,7 +356,9 @@ class Scenario(Snapshot):
                     or event.payload.resource_id != demand.resource_id
                     or event.payload.requested_quantity <= demand.requested_quantity
                     or event.payload.outstanding_quantity
-                    != demand.outstanding_quantity + event.payload.requested_quantity - demand.requested_quantity
+                    != demand.outstanding_quantity
+                    + event.payload.requested_quantity
+                    - demand.requested_quantity
                 ):
                     raise ValueError("demand increase does not match the baseline request")
             if isinstance(event, VolunteerCancelled):
@@ -348,7 +395,7 @@ class Scenario(Snapshot):
             if self.isolated_shelter_id not in {shelter.id for shelter in self.shelters}:
                 raise ValueError("isolated site must refer to a shelter")
             i = self.travel.site_ids.index(self.isolated_shelter_id)
-            if min(self.travel.distance_metres[i][:len(self.centers)]) < ISOLATION_METRES:
+            if min(self.travel.distance_metres[i][: len(self.centers)]) < ISOLATION_METRES:
                 raise ValueError("isolated shelter is too close to a collection center")
         if preset is Preset.CRITICAL_SHORTAGE:
             self._validate_shortage()
@@ -371,7 +418,8 @@ class Scenario(Snapshot):
     def _validate_direct_trips(self) -> None:
         origin = self.centers[0].id
         available = {
-            ledger.resource_id: ledger.balance.available for ledger in self.inventory
+            ledger.resource_id: ledger.balance.available
+            for ledger in self.inventory
             if ledger.collection_center_id == origin
         }
         unit_grams = {resource.id: resource.grams_per_unit for resource in self.resources}
@@ -380,15 +428,24 @@ class Scenario(Snapshot):
             demand = item.request
             available[demand.resource_id] -= demand.outstanding_quantity
             loads[demand.shelter_id] += demand.outstanding_quantity * unit_grams[demand.resource_id]
-            duration = self.travel.duration_seconds[0][self.travel.site_ids.index(demand.shelter_id)]
+            duration = self.travel.duration_seconds[0][
+                self.travel.site_ids.index(demand.shelter_id)
+            ]
             if (item.delivery_deadline - self.metadata.as_of).total_seconds() < duration:
-                raise ValueError("satisfiable preset requires every deadline to allow a direct trip")
+                raise ValueError(
+                    "satisfiable preset requires every deadline to allow a direct trip"
+                )
         capacities = sorted(vehicle.capacity_grams for vehicle in self.vehicles)
         if (
             min(available.values()) < 0
             or sum(v.availability is VolunteerAvailability.AVAILABLE for v in self.volunteers)
             < len(loads)
             or len(capacities) < len(loads)
-            or any(load > capacity for load, capacity in zip(sorted(loads.values()), capacities[-len(loads):], strict=True))
+            or any(
+                load > capacity
+                for load, capacity in zip(
+                    sorted(loads.values()), capacities[-len(loads) :], strict=True
+                )
+            )
         ):
             raise ValueError("satisfiable preset requires stock and one feasible trip per shelter")
