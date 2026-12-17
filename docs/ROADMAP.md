@@ -7,9 +7,9 @@ Target deadline **December 20, 2026**. This is the project sequence. [STATE](STA
 | P0 | Repository, local development scaffold, CI, smoke checks, documentation | Clean setup, backend and frontend smoke checks, build, lint, dependency verification, and DynamoDB Local probe when available |
 | P1 | Domain contracts for shelters, requests, items, stock, vehicles, volunteers, and versioned events | Valid and invalid fixture tests cover invariants, units, and event identity |
 | P2 | Seeded synthetic Delhi scenarios and provenance metadata | Same seed and fixture version reproduce inputs, with synthetic data visibly labeled |
-| P3 | DynamoDB repository, local bootstrap, and fixture loading | Local integration checks for repository behavior and repeatable seed/reset |
+| P3 | Urgency-aware allocation, three baselines, and OR-Tools CP-SAT allocation | Independently validated plans, exhaustive tiny-instance oracle, and seeded comparisons |
 | P4 | Atomic inventory reservation, release, and fulfillment | Concurrent and replay tests prove all-or-nothing updates and no oversubscription |
-| P5 | Urgency scoring, allocation baseline, and OR-Tools allocation | Feasible allocations, stable ties, explicit shortages, and policy regression tests |
+| P5 | DynamoDB repository, local bootstrap, and fixture loading | Local integration checks for repository behavior and repeatable seed/reset |
 | P6 | Travel matrix interface, fixture matrices, and OSRM adapter | Deterministic local matrices, handling of unreachable pairs, and a bounded adapter check |
 | P7 | Capacity-constrained routing and nearest-feasible baseline | Route tests enforce load bounds and expose stops that cannot be served |
 | P8 | Plan orchestration with versioned snapshots and deterministic reason codes | Replayed inputs reproduce canonical explanation records and audit fields |

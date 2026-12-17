@@ -64,12 +64,15 @@ def check_database(port: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("setup", help="install pinned development dependencies")
+    setup = commands.add_parser("setup", help="install pinned development dependencies")
+    setup.add_argument("--optimization", action="store_true", help="include pinned OR-Tools")
     commands.add_parser("api", help="serve the local API on port 8080")
     commands.add_parser("web", help="serve the frontend on port 5173")
     commands.add_parser("check", help="run all checks that do not need Docker")
     scenario = commands.add_parser("scenario", help="generate or validate synthetic scenarios")
     scenario.add_argument("args", nargs=argparse.REMAINDER)
+    allocation = commands.add_parser("allocation", help="optimize or compare resource allocation")
+    allocation.add_argument("args", nargs=argparse.REMAINDER)
     database = commands.add_parser("db-check", help="list tables on the loopback DynamoDB endpoint")
     database.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
@@ -79,6 +82,8 @@ def main() -> None:
             raise SystemExit("Use Python 3.11 to create WinterGrid's virtual environment.")
         run(sys.executable, "-m", "venv", VENV)
         run(PYTHON, "-m", "pip", "install", "-r", "backend/requirements-dev.txt")
+        if args.optimization:
+            run(PYTHON, "-m", "pip", "install", "-r", "backend/requirements-optimization.txt")
         npm("ci", "--no-audit", "--no-fund")
     elif args.command == "api":
         run(PYTHON, "-m", "wintergrid.server", cwd=ROOT / "backend")
@@ -90,13 +95,14 @@ def main() -> None:
         run(PYTHON, "-m", "pytest", "-q")
         npm("test")
         npm("run", "build")
-    elif args.command == "scenario":
+    elif args.command in {"scenario", "allocation"}:
         env = os.environ.copy()
         python_path = [str(ROOT / "backend")]
         if env.get("PYTHONPATH"):
             python_path.append(env["PYTHONPATH"])
         env["PYTHONPATH"] = os.pathsep.join(python_path)
-        run(PYTHON, "-m", "wintergrid.scenarios", *args.args, env=env)
+        module = "wintergrid.scenarios" if args.command == "scenario" else "wintergrid.allocation"
+        run(PYTHON, "-m", module, *args.args, env=env)
     elif args.command == "db-check":
         if not 1 <= args.port <= 65535:
             parser.error("--port must be between 1 and 65535")

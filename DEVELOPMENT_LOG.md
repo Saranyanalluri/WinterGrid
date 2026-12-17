@@ -28,3 +28,18 @@
 - Ran the full regression on Windows with Python 3.11.9 and Node.js 26.15.0. Pytest 111/111, Vitest 1/1, Ruff, pip check, and the TypeScript/Vite build passed.
 - Observed local commit `959bfe3` appear during P2 with P0, P1, and initial P2 files. An unrelated untracked root file also appeared and was preserved. The session's read-only Git metadata prevented a P2 commit attempt. No remotes are configured.
 - DynamoDB Local connectivity, Linux execution, and hosted CI remain unverified. P3 has not started.
+
+## December 17, 2026 · P3
+
+- Moved the allocation milestone to P3 per the requested phase scope. Implemented the four CP-SAT objectives, proof-aware stage stops, independent validation, deterministic explanations, baseline scoring, and the JSON CLI.
+- OR-Tools 9.12.4544 was absent from the Python environments and cached wheels. The pinned installation failed and direct access to the package hosts was unavailable. Added an optional pinned installation and enabled it in the CI matrix. Local native tests for solver optimality, timeouts and scale were skipped.
+- Ran the tiny exhaustive oracle over 170 feasible allocations. The reference objective tuple was weighted unmet 16, fairness 5,000, allocation distance cost 13, and rank cost 16.
+- Ran six seed-42 comparisons. All eighteen FIFO, nearest-first and urgency-first plans passed validation. Each comparison explicitly reported the missing solver. The [allocation report](docs/OPTIMIZATION.md) records measured values, timings, and reproduction commands. The small CP-SAT timing target has no local measurement.
+- Windows regression with Python 3.11.9 and Node.js 26.15.0 passed with 128 Pytest passes, 9 dependency skips, 1 Vitest pass, Ruff, pip check, and the TypeScript/Vite production build. No P4 work, pushes, or deployments occurred.
+
+## December 17, 2026 · P3 native verification
+
+- The root virtual environment now has OR-Tools 9.15.6755. Ran all 137 tests in 9.62 seconds with zero skips using a fresh project-local `--basetemp` under the ignored `test-results/` directory. No permission changes were needed. Ruff, pip check, Vitest, and the frontend production build passed.
+- The native solver matched the exhaustive tiny-instance reference tuple `(16, 5000, 13, 16)`. Verified timeout behavior before and after obtaining a solver incumbent.
+- Independently validated 28 exported CP-SAT and baseline plans in seven seed-42 comparisons. Small proved all four objectives in 0.686 seconds, with 1.427 seconds end to end for the comparison CLI. Medium proved all four in 1.063 seconds. Large retained its validated first-stage result at the 3-second budget and proved all four objectives in 20.240 seconds with a 30-second budget.
+- The [allocation report](docs/OPTIMIZATION.md) records objectives, statuses, runtimes, and artifact locations. Native verification used the installed version because the pinned 9.12.4544 wheel was unavailable. The pin and allocator code were left unchanged.

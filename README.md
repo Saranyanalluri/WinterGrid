@@ -38,3 +38,4 @@ For a different host port, copy `.env.example` to `.env`, set `WINTERGRID_DYNAMO
 - [Requirements](docs/REQUIREMENTS.md), [roadmap](docs/ROADMAP.md), and [architecture](docs/ARCHITECTURE.md)
 - [Decisions](docs/DECISIONS.md) and [testing](docs/TESTING.md)
 - [Synthetic datasets and generator CLI](docs/DATASETS.md)
+- [Resource allocation formulation and CLI](docs/OPTIMIZATION.md)
