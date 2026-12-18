@@ -1,0 +1,1206 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Transform": "AWS::Serverless-2016-10-31",
+  "Description": "WinterGrid asynchronous backend infrastructure",
+  "Parameters": {
+    "JwtIssuer": {
+      "Type": "String",
+      "AllowedPattern": "https://cognito-idp\\.[a-z0-9-]+\\.amazonaws\\.com(\\.cn)?/[a-z0-9-]+_[A-Za-z0-9]+"
+    },
+    "JwtAudience": {
+      "Type": "String",
+      "MinLength": 1
+    },
+    "JwtScope": {
+      "Type": "String",
+      "Default": "wintergrid/access",
+      "MinLength": 1
+    },
+    "CorsOrigins": {
+      "Type": "CommaDelimitedList",
+      "AllowedPattern": "https://[a-z0-9.-]+(:[0-9]{1,5})?"
+    },
+    "LogRetentionDays": {
+      "Type": "Number",
+      "Default": 14,
+      "AllowedValues": [
+        7,
+        14,
+        30,
+        60,
+        90,
+        180,
+        365
+      ]
+    },
+    "WorkerConcurrency": {
+      "Type": "Number",
+      "Default": 2,
+      "AllowedValues": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "AllocationSeconds": {
+      "Type": "Number",
+      "Default": 10,
+      "MinValue": 1,
+      "MaxValue": 30
+    },
+    "RoutingSeconds": {
+      "Type": "Number",
+      "Default": 4,
+      "MinValue": 1,
+      "MaxValue": 15
+    },
+    "AlarmTopicArn": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "(^$|^arn:[a-z-]+:sns:.+)"
+    }
+  },
+  "Conditions": {
+    "Notify": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "AlarmTopicArn"
+            },
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "OperationsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "operation_queue",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "operation_due",
+            "AttributeType": "N"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          }
+        ],
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "operation-due",
+            "KeySchema": [
+              {
+                "AttributeName": "operation_queue",
+                "KeyType": "HASH"
+              },
+              {
+                "AttributeName": "operation_due",
+                "KeyType": "RANGE"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "KEYS_ONLY"
+            }
+          }
+        ],
+        "SSESpecification": {
+          "SSEEnabled": true,
+          "SSEType": "KMS"
+        },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        }
+      },
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain"
+    },
+    "Bus": {
+      "Type": "AWS::Events::EventBus",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-wintergrid"
+        }
+      }
+    },
+    "FailureQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600
+      }
+    },
+    "ApiLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-api"
+        },
+        "RetentionInDays": {
+          "Ref": "LogRetentionDays"
+        }
+      }
+    },
+    "WorkerLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-worker"
+        },
+        "RetentionInDays": {
+          "Ref": "LogRetentionDays"
+        }
+      }
+    },
+    "RecoveryLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-recovery"
+        },
+        "RetentionInDays": {
+          "Ref": "LogRetentionDays"
+        }
+      }
+    },
+    "AccessLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/apigateway/${AWS::StackName}-access"
+        },
+        "RetentionInDays": {
+          "Ref": "LogRetentionDays"
+        }
+      }
+    },
+    "HttpApi": {
+      "Type": "AWS::Serverless::HttpApi",
+      "Properties": {
+        "StageName": "$default",
+        "Auth": {
+          "DefaultAuthorizer": "Oidc",
+          "Authorizers": {
+            "Oidc": {
+              "IdentitySource": "$request.header.Authorization",
+              "JwtConfiguration": {
+                "issuer": {
+                  "Ref": "JwtIssuer"
+                },
+                "audience": [
+                  {
+                    "Ref": "JwtAudience"
+                  }
+                ]
+              },
+              "AuthorizationScopes": [
+                {
+                  "Ref": "JwtScope"
+                }
+              ]
+            }
+          }
+        },
+        "CorsConfiguration": {
+          "AllowOrigins": {
+            "Ref": "CorsOrigins"
+          },
+          "AllowMethods": [
+            "GET",
+            "POST",
+            "OPTIONS"
+          ],
+          "AllowHeaders": [
+            "authorization",
+            "content-type",
+            "x-correlation-id"
+          ],
+          "ExposeHeaders": [
+            "x-correlation-id"
+          ],
+          "MaxAge": 600
+        },
+        "AccessLogSettings": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "AccessLogs",
+              "Arn"
+            ]
+          },
+          "Format": "{\"requestId\":\"$context.requestId\",\"status\":\"$context.status\",\"route\":\"$context.routeKey\",\"latency\":\"$context.responseLatency\"}"
+        },
+        "DefaultRouteSettings": {
+          "ThrottlingRateLimit": 30,
+          "ThrottlingBurstLimit": 60
+        },
+        "DefinitionBody": {
+          "openapi": "3.0.1",
+          "info": {
+            "title": "WinterGrid",
+            "version": "1.0.0"
+          },
+          "paths": {}
+        }
+      }
+    },
+    "ApiRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "runtime",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${ApiLogs.Arn}"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem",
+                    "dynamodb:ConditionCheckItem",
+                    "dynamodb:Scan"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "OperationsTable",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "events:PutEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Bus",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "events:source": "wintergrid.operations",
+                      "events:detail-type": "OptimizationRequested"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Api": {
+      "Type": "AWS::Serverless::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-api"
+        },
+        "PackageType": "Image",
+        "Architectures": [
+          "x86_64"
+        ],
+        "ImageConfig": {
+          "Command": [
+            "wintergrid.cloud.handlers.api"
+          ]
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "ApiRole",
+            "Arn"
+          ]
+        },
+        "Timeout": 27,
+        "MemorySize": 1024,
+        "Environment": {
+          "Variables": {
+            "WINTERGRID_DATABASE_MODE": "cloud",
+            "WINTERGRID_DEMO_AUTH": "0",
+            "WINTERGRID_JWT_ISSUER": {"Ref": "JwtIssuer"},
+            "WINTERGRID_JWT_AUDIENCE": {"Ref": "JwtAudience"},
+            "WINTERGRID_JWT_SCOPE": {"Ref": "JwtScope"},
+            "WINTERGRID_DYNAMODB_TABLE": {
+              "Ref": "OperationsTable"
+            },
+            "WINTERGRID_API_ALLOCATION_SECONDS": {
+              "Ref": "AllocationSeconds"
+            },
+            "WINTERGRID_API_ROUTING_SECONDS": {
+              "Ref": "RoutingSeconds"
+            },
+            "WINTERGRID_EVENT_BUS": {
+              "Ref": "Bus"
+            },
+            "WINTERGRID_CORS_ORIGINS": {
+              "Fn::Join": [
+                ",",
+                {
+                  "Ref": "CorsOrigins"
+                }
+              ]
+            }
+          }
+        },
+        "Events": {
+          "Protected": {
+            "Type": "HttpApi",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "Path": "/api/v1/{proxy+}",
+              "Method": "ANY",
+              "PayloadFormatVersion": "2.0"
+            }
+          },
+          "Liveness": {
+            "Type": "HttpApi",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "Path": "/api/v1/health",
+              "Method": "GET",
+              "PayloadFormatVersion": "2.0",
+              "Auth": {
+                "Authorizer": "NONE"
+              }
+            }
+          },
+          "LegacyHealth": {
+            "Type": "HttpApi",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "Path": "/api/health",
+              "Method": "GET",
+              "PayloadFormatVersion": "2.0",
+              "Auth": {
+                "Authorizer": "NONE"
+              }
+            }
+          },
+          "Readiness": {
+            "Type": "HttpApi",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "Path": "/api/v1/ready",
+              "Method": "GET",
+              "PayloadFormatVersion": "2.0",
+              "Auth": {
+                "Authorizer": "NONE"
+              }
+            }
+          },
+          "Preflight": {
+            "Type": "HttpApi",
+            "Properties": {
+              "ApiId": {
+                "Ref": "HttpApi"
+              },
+              "Path": "/api/v1/{proxy+}",
+              "Method": "OPTIONS",
+              "PayloadFormatVersion": "2.0",
+              "Auth": {
+                "Authorizer": "NONE"
+              }
+            }
+          }
+        },
+        "LoggingConfig": {
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "INFO"
+        }
+      },
+      "Metadata": {
+        "Dockerfile": "infra/Dockerfile",
+        "DockerContext": "..",
+        "DockerTag": "python311-amd64"
+      }
+    },
+    "WorkerRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "runtime",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${WorkerLogs.Arn}"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem",
+                    "dynamodb:ConditionCheckItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "OperationsTable",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:SendMessage"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "FailureQueue",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Worker": {
+      "Type": "AWS::Serverless::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-worker"
+        },
+        "PackageType": "Image",
+        "Architectures": [
+          "x86_64"
+        ],
+        "ImageConfig": {
+          "Command": [
+            "wintergrid.cloud.handlers.worker"
+          ]
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "WorkerRole",
+            "Arn"
+          ]
+        },
+        "Timeout": 180,
+        "MemorySize": 2048,
+        "Environment": {
+          "Variables": {
+            "WINTERGRID_DATABASE_MODE": "cloud",
+            "WINTERGRID_DEMO_AUTH": "0",
+            "WINTERGRID_DYNAMODB_TABLE": {
+              "Ref": "OperationsTable"
+            },
+            "WINTERGRID_API_ALLOCATION_SECONDS": {
+              "Ref": "AllocationSeconds"
+            },
+            "WINTERGRID_API_ROUTING_SECONDS": {
+              "Ref": "RoutingSeconds"
+            }
+          }
+        },
+        "ReservedConcurrentExecutions": {
+          "Ref": "WorkerConcurrency"
+        },
+        "EventInvokeConfig": {
+          "MaximumRetryAttempts": 1,
+          "MaximumEventAgeInSeconds": 900,
+          "DestinationConfig": {
+            "OnFailure": {
+              "Type": "SQS",
+              "Destination": {
+                "Fn::GetAtt": [
+                  "FailureQueue",
+                  "Arn"
+                ]
+              }
+            }
+          }
+        },
+        "LoggingConfig": {
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "INFO"
+        }
+      },
+      "Metadata": {
+        "Dockerfile": "infra/Dockerfile",
+        "DockerContext": "..",
+        "DockerTag": "python311-amd64"
+      }
+    },
+    "RecoveryRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "runtime",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${RecoveryLogs.Arn}"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:Query"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${OperationsTable.Arn}/index/operation-due"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "events:PutEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "Bus",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "events:source": "wintergrid.operations",
+                      "events:detail-type": "OptimizationRequested"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:SendMessage"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "FailureQueue",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Recovery": {
+      "Type": "AWS::Serverless::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-recovery"
+        },
+        "PackageType": "Image",
+        "Architectures": [
+          "x86_64"
+        ],
+        "ImageConfig": {
+          "Command": [
+            "wintergrid.cloud.handlers.recovery"
+          ]
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "RecoveryRole",
+            "Arn"
+          ]
+        },
+        "Timeout": 15,
+        "MemorySize": 512,
+        "Environment": {
+          "Variables": {
+            "WINTERGRID_DATABASE_MODE": "cloud",
+            "WINTERGRID_DEMO_AUTH": "0",
+            "WINTERGRID_DYNAMODB_TABLE": {
+              "Ref": "OperationsTable"
+            },
+            "WINTERGRID_API_ALLOCATION_SECONDS": {
+              "Ref": "AllocationSeconds"
+            },
+            "WINTERGRID_API_ROUTING_SECONDS": {
+              "Ref": "RoutingSeconds"
+            },
+            "WINTERGRID_EVENT_BUS": {
+              "Ref": "Bus"
+            }
+          }
+        },
+        "ReservedConcurrentExecutions": 1,
+        "EventInvokeConfig": {
+          "MaximumRetryAttempts": 1,
+          "MaximumEventAgeInSeconds": 900,
+          "DestinationConfig": {
+            "OnFailure": {
+              "Type": "SQS",
+              "Destination": {
+                "Fn::GetAtt": [
+                  "FailureQueue",
+                  "Arn"
+                ]
+              }
+            }
+          }
+        },
+        "LoggingConfig": {
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "INFO"
+        }
+      },
+      "Metadata": {
+        "Dockerfile": "infra/Dockerfile",
+        "DockerContext": "..",
+        "DockerTag": "python311-amd64"
+      }
+    },
+    "DispatchRule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "State": "ENABLED",
+        "EventBusName": {
+          "Ref": "Bus"
+        },
+        "EventPattern": {
+          "source": [
+            "wintergrid.operations"
+          ],
+          "detail-type": [
+            "OptimizationRequested"
+          ]
+        },
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "Worker",
+                "Arn"
+              ]
+            },
+            "Id": "Worker",
+            "DeadLetterConfig": {
+              "Arn": {
+                "Fn::GetAtt": [
+                  "FailureQueue",
+                  "Arn"
+                ]
+              }
+            },
+            "RetryPolicy": {
+              "MaximumRetryAttempts": 2,
+              "MaximumEventAgeInSeconds": 900
+            }
+          }
+        ]
+      }
+    },
+    "WorkerInvoke": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Worker"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "DispatchRule",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "RecoveryRule": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "State": "ENABLED",
+        "ScheduleExpression": "rate(1 minute)",
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "Recovery",
+                "Arn"
+              ]
+            },
+            "Id": "Recovery",
+            "DeadLetterConfig": {
+              "Arn": {
+                "Fn::GetAtt": [
+                  "FailureQueue",
+                  "Arn"
+                ]
+              }
+            },
+            "RetryPolicy": {
+              "MaximumRetryAttempts": 2,
+              "MaximumEventAgeInSeconds": 900
+            }
+          }
+        ]
+      }
+    },
+    "RecoveryInvoke": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Recovery"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "RecoveryRule",
+            "Arn"
+          ]
+        }
+      }
+    },
+    "FailureQueuePolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [
+          {
+            "Ref": "FailureQueue"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "events.amazonaws.com"
+              },
+              "Action": "sqs:SendMessage",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "FailureQueue",
+                  "Arn"
+                ]
+              },
+              "Condition": {
+                "ArnEquals": {
+                  "aws:SourceArn": [
+                    {
+                      "Fn::GetAtt": [
+                        "DispatchRule",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "RecoveryRule",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "DispatchFailedMetric": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": {
+          "Ref": "ApiLogs"
+        },
+        "FilterPattern": "\"dispatch_failed\"",
+        "MetricTransformations": [
+          {
+            "MetricName": "DispatchFailed",
+            "MetricNamespace": {
+              "Fn::Sub": "WinterGrid/${AWS::StackName}"
+            },
+            "MetricValue": "1"
+          }
+        ]
+      }
+    },
+    "OperationExhaustedMetric": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "LogGroupName": {
+          "Ref": "WorkerLogs"
+        },
+        "FilterPattern": "\"operation_exhausted\"",
+        "MetricTransformations": [
+          {
+            "MetricName": "OperationExhausted",
+            "MetricNamespace": {
+              "Fn::Sub": "WinterGrid/${AWS::StackName}"
+            },
+            "MetricValue": "1"
+          }
+        ]
+      }
+    },
+    "ApiErrors": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "Api"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "WorkerErrors": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "Worker"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "WorkerThrottles": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Throttles",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "Worker"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "RecoveryErrors": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/Lambda",
+        "MetricName": "Errors",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": {
+              "Ref": "Recovery"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "ApiGatewayErrors": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/ApiGateway",
+        "MetricName": "5xx",
+        "Dimensions": [
+          {
+            "Name": "ApiId",
+            "Value": {
+              "Ref": "HttpApi"
+            }
+          }
+        ],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "DeadLetters": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": [
+                "FailureQueue",
+                "QueueName"
+              ]
+            }
+          }
+        ],
+        "Statistic": "Maximum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "DispatchFailures": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": {
+          "Fn::Sub": "WinterGrid/${AWS::StackName}"
+        },
+        "MetricName": "DispatchFailed",
+        "Dimensions": [],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "ExhaustedOperations": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": {
+          "Fn::Sub": "WinterGrid/${AWS::StackName}"
+        },
+        "MetricName": "OperationExhausted",
+        "Dimensions": [],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "AlarmActions": {
+          "Fn::If": [
+            "Notify",
+            [
+              {
+                "Ref": "AlarmTopicArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ApiBaseUrl": {
+      "Value": {
+        "Fn::Sub": "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+      }
+    },
+    "OperationsTableName": {
+      "Value": {
+        "Ref": "OperationsTable"
+      }
+    },
+    "FailureQueueUrl": {
+      "Value": {
+        "Ref": "FailureQueue"
+      }
+    }
+  }
+}

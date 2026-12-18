@@ -1,0 +1,47 @@
+﻿{
+  "version": "p13-v1",
+  "classification": "synthetic",
+  "seeds": [42, 91],
+  "workloads": {
+    "small": {"preset": "small", "shelters": 10, "centers": 2, "volunteers": 5},
+    "medium": {"preset": "medium", "shelters": 50, "centers": 5, "volunteers": 15},
+    "large": {"preset": "large", "shelters": 200, "centers": 20, "volunteers": 50},
+    "resource-scarcity": {"preset": "critical-shortage", "shelters": 10, "centers": 2, "volunteers": 5},
+    "transport-scarcity": {"preset": "insufficient-transport", "shelters": 10, "centers": 2, "volunteers": 5},
+    "critical-demand": {"preset": "small", "shelters": 10, "centers": 2, "volunteers": 5},
+    "mixed-capacity": {"preset": "small", "shelters": 10, "centers": 2, "volunteers": 5, "capacity_grams": [1700, 3800]}
+  },
+  "planning_methods": ["fifo", "nearest-first", "urgency-first", "wintergrid"],
+  "transport_diagnostics": ["transport-scarcity", "mixed-capacity"],
+  "transport_methods": ["fifo", "nearest-first", "urgency-first", "wintergrid", "split-lot-sensitivity", "require-all-diagnostic"],
+  "split_lot_quantity": 1,
+  "replanning_workloads": ["small", "medium", "large"],
+  "events": ["volunteer-withdrawal", "road-closure", "demand-increase"],
+  "strategies": ["static", "full", "incremental"],
+  "allocation_seconds": 5,
+  "allocation_workers": 1,
+  "routing_seconds": 1.5,
+  "routing_shift_seconds": 28800,
+  "service_seconds": 60,
+  "replanning_database": "DynamoDB Local on loopback",
+  "initial_target_demands": 3,
+  "initial_selection": "one highest-priority request per shelter, then order by urgency, deadline and ID",
+  "demand_increase_units": 5,
+  "critical_deadline_minutes": 120,
+  "travel": "offline Haversine metres and constant-speed estimated seconds at 25 km/h",
+  "metrics": [
+    "urgency_weighted_unmet", "requested", "covered", "critical_shelters_full",
+    "critical_shelters_total", "fairness_bps", "travel_metres", "deadline_violations",
+    "capacity_violations", "allocation_seconds", "routing_seconds", "wall_seconds",
+    "assignment_changes", "protected_commitments", "inventory_conserved",
+    "allocation_status", "routing_status", "atomic_actions", "disposition"
+  ],
+  "reference_host": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "logical_processors": 12,
+    "os": "Windows build 26300, x86-64",
+    "python": "3.11.9",
+    "ortools": "9.15.6755",
+    "memory": "not accessible through Win32 CIM in this session"
+  }
+}

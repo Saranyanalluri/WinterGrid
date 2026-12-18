@@ -1,6 +1,6 @@
 # WinterGrid
 
-WinterGrid is a planned event-driven logistics and resource optimization platform for winter relief coordinators in Delhi. The project deadline is **December 20, 2026**. P0 provides the local API, frontend, tooling, and DynamoDB Local configuration.
+WinterGrid is an event-driven logistics and resource optimization platform for winter relief coordinators in Delhi. The project deadline is **December 20, 2026**. The local API supports synthetic planning, reservations, and disruption replanning. [API setup and contract](docs/API.md)
 
 ## Prerequisites
 
@@ -36,6 +36,9 @@ For a different host port, copy `.env.example` to `.env`, set `WINTERGRID_DYNAMO
 
 - [Current state](docs/STATE.md) and [development log](DEVELOPMENT_LOG.md)
 - [Requirements](docs/REQUIREMENTS.md), [roadmap](docs/ROADMAP.md), and [architecture](docs/ARCHITECTURE.md)
+- [Backend REST API](docs/API.md) and [OpenAPI contract](docs/openapi.json)
 - [Decisions](docs/DECISIONS.md) and [testing](docs/TESTING.md)
 - [Synthetic datasets and generator CLI](docs/DATASETS.md)
 - [Resource allocation formulation and CLI](docs/OPTIMIZATION.md)
+- [Delivery routing formulation, CLI, and comparisons](docs/ROUTING.md)
+- [Atomic inventory, DynamoDB Local setup, and contention results](docs/INVENTORY.md)

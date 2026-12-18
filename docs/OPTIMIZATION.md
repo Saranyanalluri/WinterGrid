@@ -4,7 +4,7 @@ P3 uses Google OR-Tools CP-SAT to propose allocations from current inventory and
 
 ## Run
 
-After initial setup, install the pinned optional optimizer with `python3.11 scripts/dev.py setup --optimization`. On Windows, use `py -3.11` in place of `python3.11`. CI installs this extra so it can exercise the native solver tests. [OR-Tools release and Python wheels](https://pypi.org/project/ortools/9.12.4544/)
+After initial setup, install the pinned optional optimizer with `python3.11 scripts/dev.py setup --optimization`. On Windows, use `py -3.11` in place of `python3.11`. CI installs this extra so it can exercise the native solver tests. [OR-Tools release and Python wheels](https://pypi.org/project/ortools/9.15.6755/)
 
 ```sh
 python3.11 scripts/dev.py allocation optimize datasets/demo-small.json --seed 42 --time-limit 3
@@ -42,7 +42,7 @@ All three use the same candidate arcs and hard constraints and fill at most the 
 
 ## Measured local results
 
-Windows, Python 3.11.9, OR-Tools **9.15.6755** from the root virtual environment, scenario seed 42, solver seed 42, and one CP-SAT worker. The repository still pins OR-Tools 9.12.4544 for setup and CI. The pinned wheel was unavailable in this session. These measurements apply to the installed version.
+Windows, Python 3.11.9, OR-Tools **9.15.6755** from the root virtual environment, scenario seed 42, solver seed 42, and one CP-SAT worker. Setup and CI now pin the same OR-Tools version.
 
 The table reports one timed run per method and scenario under a 3-second solver budget, plus a longer large run. Each runtime includes method initialization, plan validation, and reporting. It excludes scenario parsing and CLI startup. All **28** exported plans across seven comparison files passed independent validation against their input snapshots. The objective tuples below use weighted unmet, fairness, allocation distance cost in resource-unit-metres, and arc-rank cost, in that order.
 

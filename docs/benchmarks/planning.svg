@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="785" viewBox="0 0 1080 785" role="img" aria-labelledby="title description">
+<title id="title">Allocation and routing</title>
+<desc id="description">Synthetic scenarios, median across frozen seeds. Lower values indicate less unmet demand or lower latency. Exact values are labelled.</desc>
+<rect width="1080" height="785" fill="#fff"/>
+<g fill="#142536" font-family="sans-serif" font-size="12">
+<text x="14" y="29" font-size="20" font-weight="bold">Allocation and routing</text>
+<text x="14" y="52">Synthetic data · Median across seeds · See summary for run status</text>
+<text x="14" y="81">small / FIFO</text>
+<text x="14" y="106">small / Nearest-first</text>
+<text x="14" y="131">small / Urgency-first</text>
+<text x="14" y="156">small / WinterGrid</text>
+<text x="14" y="181">medium / FIFO</text>
+<text x="14" y="206">medium / Nearest-first</text>
+<text x="14" y="231">medium / Urgency-first</text>
+<text x="14" y="256">medium / WinterGrid</text>
+<text x="14" y="281">large / FIFO</text>
+<text x="14" y="306">large / Nearest-first</text>
+<text x="14" y="331">large / Urgency-first</text>
+<text x="14" y="356">large / WinterGrid</text>
+<text x="14" y="381">resource-scarcity / FIFO</text>
+<text x="14" y="406">resource-scarcity / Nearest-first</text>
+<text x="14" y="431">resource-scarcity / Urgency-first</text>
+<text x="14" y="456">resource-scarcity / WinterGrid</text>
+<text x="14" y="481">transport-scarcity / FIFO</text>
+<text x="14" y="506">transport-scarcity / Nearest-first</text>
+<text x="14" y="531">transport-scarcity / Urgency-first</text>
+<text x="14" y="556">transport-scarcity / WinterGrid</text>
+<text x="14" y="581">critical-demand / FIFO</text>
+<text x="14" y="606">critical-demand / Nearest-first</text>
+<text x="14" y="631">critical-demand / Urgency-first</text>
+<text x="14" y="656">critical-demand / WinterGrid</text>
+<text x="14" y="681">mixed-capacity / FIFO</text>
+<text x="14" y="706">mixed-capacity / Nearest-first</text>
+<text x="14" y="731">mixed-capacity / Urgency-first</text>
+<text x="14" y="756">mixed-capacity / WinterGrid</text>
+<text x="355" y="53" font-weight="bold">Urgency-weighted unmet</text>
+<rect x="355" y="71" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="81">0</text>
+<rect x="355" y="96" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="106">0</text>
+<rect x="355" y="121" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="131">0</text>
+<rect x="355" y="146" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="156">0</text>
+<rect x="355" y="171" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="181">0</text>
+<rect x="355" y="196" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="206">0</text>
+<rect x="355" y="221" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="231">0</text>
+<rect x="355" y="246" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="256">0</text>
+<rect x="355" y="271" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="281">0</text>
+<rect x="355" y="296" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="306">0</text>
+<rect x="355" y="321" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="331">0</text>
+<rect x="355" y="346" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="356">0</text>
+<rect x="355" y="371" width="265.00" height="12" fill="#17857a"/>
+<text x="626.0" y="381">571</text>
+<rect x="355" y="396" width="252.01" height="12" fill="#17857a"/>
+<text x="613.0" y="406">543</text>
+<rect x="355" y="421" width="227.87" height="12" fill="#17857a"/>
+<text x="588.9" y="431">491</text>
+<rect x="355" y="446" width="227.87" height="12" fill="#17857a"/>
+<text x="588.9" y="456">491</text>
+<rect x="355" y="471" width="211.63" height="12" fill="#17857a"/>
+<text x="572.6" y="481">456</text>
+<rect x="355" y="496" width="165.22" height="12" fill="#17857a"/>
+<text x="526.2" y="506">356</text>
+<rect x="355" y="521" width="186.57" height="12" fill="#17857a"/>
+<text x="547.6" y="531">402</text>
+<rect x="355" y="546" width="164.75" height="12" fill="#17857a"/>
+<text x="525.8" y="556">355</text>
+<rect x="355" y="571" width="18.56" height="12" fill="#17857a"/>
+<text x="379.6" y="581">40</text>
+<rect x="355" y="596" width="16.71" height="12" fill="#17857a"/>
+<text x="377.7" y="606">36</text>
+<rect x="355" y="621" width="18.56" height="12" fill="#17857a"/>
+<text x="379.6" y="631">40</text>
+<rect x="355" y="646" width="0.00" height="12" fill="#17857a"/>
+<text x="361.0" y="656">0</text>
+<rect x="355" y="671" width="130.88" height="12" fill="#17857a"/>
+<text x="491.9" y="681">282</text>
+<rect x="355" y="696" width="61.26" height="12" fill="#17857a"/>
+<text x="422.3" y="706">132</text>
+<rect x="355" y="721" width="72.86" height="12" fill="#17857a"/>
+<text x="433.9" y="731">157</text>
+<rect x="355" y="746" width="43.63" height="12" fill="#17857a"/>
+<text x="404.6" y="756">94</text>
+<text x="710" y="53" font-weight="bold">Wall time (seconds)</text>
+<rect x="710" y="71" width="0.27" height="12" fill="#17857a"/>
+<text x="716.3" y="81">0.007</text>
+<rect x="710" y="96" width="0.24" height="12" fill="#17857a"/>
+<text x="716.2" y="106">0.006</text>
+<rect x="710" y="121" width="0.22" height="12" fill="#17857a"/>
+<text x="716.2" y="131">0.005</text>
+<rect x="710" y="146" width="74.22" height="12" fill="#17857a"/>
+<text x="790.2" y="156">1.868</text>
+<rect x="710" y="171" width="1.10" height="12" fill="#17857a"/>
+<text x="717.1" y="181">0.028</text>
+<rect x="710" y="196" width="1.13" height="12" fill="#17857a"/>
+<text x="717.1" y="206">0.029</text>
+<rect x="710" y="221" width="1.66" height="12" fill="#17857a"/>
+<text x="717.7" y="231">0.042</text>
+<rect x="710" y="246" width="74.25" height="12" fill="#17857a"/>
+<text x="790.2" y="256">1.869</text>
+<rect x="710" y="271" width="8.38" height="12" fill="#17857a"/>
+<text x="724.4" y="281">0.211</text>
+<rect x="710" y="296" width="10.40" height="12" fill="#17857a"/>
+<text x="726.4" y="306">0.262</text>
+<rect x="710" y="321" width="7.39" height="12" fill="#17857a"/>
+<text x="723.4" y="331">0.186</text>
+<rect x="710" y="346" width="265.00" height="12" fill="#17857a"/>
+<text x="981.0" y="356">6.671</text>
+<rect x="710" y="371" width="0.13" height="12" fill="#17857a"/>
+<text x="716.1" y="381">0.003</text>
+<rect x="710" y="396" width="0.12" height="12" fill="#17857a"/>
+<text x="716.1" y="406">0.003</text>
+<rect x="710" y="421" width="0.10" height="12" fill="#17857a"/>
+<text x="716.1" y="431">0.003</text>
+<rect x="710" y="446" width="65.63" height="12" fill="#17857a"/>
+<text x="781.6" y="456">1.652</text>
+<rect x="710" y="471" width="0.55" height="12" fill="#17857a"/>
+<text x="716.6" y="481">0.014</text>
+<rect x="710" y="496" width="0.73" height="12" fill="#17857a"/>
+<text x="716.7" y="506">0.018</text>
+<rect x="710" y="521" width="0.47" height="12" fill="#17857a"/>
+<text x="716.5" y="531">0.012</text>
+<rect x="710" y="546" width="61.26" height="12" fill="#17857a"/>
+<text x="777.3" y="556">1.542</text>
+<rect x="710" y="571" width="0.26" height="12" fill="#17857a"/>
+<text x="716.3" y="581">0.006</text>
+<rect x="710" y="596" width="0.25" height="12" fill="#17857a"/>
+<text x="716.3" y="606">0.006</text>
+<rect x="710" y="621" width="0.23" height="12" fill="#17857a"/>
+<text x="716.2" y="631">0.006</text>
+<rect x="710" y="646" width="60.72" height="12" fill="#17857a"/>
+<text x="776.7" y="656">1.529</text>
+<rect x="710" y="671" width="0.38" height="12" fill="#17857a"/>
+<text x="716.4" y="681">0.010</text>
+<rect x="710" y="696" width="0.49" height="12" fill="#17857a"/>
+<text x="716.5" y="706">0.012</text>
+<rect x="710" y="721" width="0.40" height="12" fill="#17857a"/>
+<text x="716.4" y="731">0.010</text>
+<rect x="710" y="746" width="61.20" height="12" fill="#17857a"/>
+<text x="777.2" y="756">1.541</text>
+</g>
+</svg>

@@ -1,6 +1,7 @@
 [tool.pytest.ini_options]
 pythonpath = ["backend"]
 testpaths = ["backend/tests"]
+markers = ["dynamodb_local: integration tests against a real loopback DynamoDB Local instance"]
 
 [tool.ruff]
 target-version = "py311"

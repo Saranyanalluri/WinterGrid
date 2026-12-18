@@ -1,28 +1,11 @@
-import json
-from http import HTTPStatus
-from http.client import HTTPConnection
-from http.server import ThreadingHTTPServer
-from threading import Thread
-
-from wintergrid.server import HealthHandler
+from fastapi.testclient import TestClient
+from wintergrid.api.http import app
 
 
 def test_health_over_http():
-    with ThreadingHTTPServer(("127.0.0.1", 0), HealthHandler) as server:
-        thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
-        thread.start()
-        connection = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
-        try:
-            connection.request("GET", "/api/health")
-            response = connection.getresponse()
-
-            assert response.status == HTTPStatus.OK
-            assert response.getheader("Content-Type") == "application/json"
-            assert json.loads(response.read()) == {
-                "service": "wintergrid",
-                "status": "ok",
-            }
-        finally:
-            connection.close()
-            server.shutdown()
-            thread.join()
+    with TestClient(app) as client:
+        for path in ("/api/health", "/api/v1/health"):
+            response = client.get(path)
+            assert response.status_code == 200
+            assert response.headers["content-type"] == "application/json"
+            assert response.json() == {"service": "wintergrid", "status": "ok"}

@@ -1,1 +1,2 @@
 datasets/*.json text eol=lf
+infra/debian-security-minimums.txt text eol=lf

@@ -66,6 +66,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     setup = commands.add_parser("setup", help="install pinned development dependencies")
     setup.add_argument("--optimization", action="store_true", help="include pinned OR-Tools")
+    setup.add_argument("--inventory", action="store_true", help="include the pinned DynamoDB SDK")
     commands.add_parser("api", help="serve the local API on port 8080")
     commands.add_parser("web", help="serve the frontend on port 5173")
     commands.add_parser("check", help="run all checks that do not need Docker")
@@ -73,6 +74,16 @@ def main() -> None:
     scenario.add_argument("args", nargs=argparse.REMAINDER)
     allocation = commands.add_parser("allocation", help="optimize or compare resource allocation")
     allocation.add_argument("args", nargs=argparse.REMAINDER)
+    routing = commands.add_parser("routing", help="route allocations or compare routing baselines")
+    routing.add_argument("args", nargs=argparse.REMAINDER)
+    inventory = commands.add_parser("inventory", help="initialize or operate inventory storage")
+    inventory.add_argument("args", nargs=argparse.REMAINDER)
+    contract = commands.add_parser("api-contract", help="export the OpenAPI contract")
+    contract.add_argument("output", type=Path)
+    replanning = commands.add_parser("replanning", help="benchmark replanning on DynamoDB Local")
+    replanning.add_argument("args", nargs=argparse.REMAINDER)
+    benchmarking = commands.add_parser("benchmarking", help="run frozen comparative benchmarks")
+    benchmarking.add_argument("--output", type=Path, required=True)
     database = commands.add_parser("db-check", help="list tables on the loopback DynamoDB endpoint")
     database.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
@@ -84,9 +95,13 @@ def main() -> None:
         run(PYTHON, "-m", "pip", "install", "-r", "backend/requirements-dev.txt")
         if args.optimization:
             run(PYTHON, "-m", "pip", "install", "-r", "backend/requirements-optimization.txt")
+        if args.inventory:
+            run(PYTHON, "-m", "pip", "install", "-r", "backend/requirements-inventory.txt")
         npm("ci", "--no-audit", "--no-fund")
     elif args.command == "api":
         run(PYTHON, "-m", "wintergrid.server", cwd=ROOT / "backend")
+    elif args.command == "api-contract":
+        run(PYTHON, "-m", "wintergrid.api", args.output.resolve(), cwd=ROOT / "backend")
     elif args.command == "web":
         npm("run", "dev")
     elif args.command == "check":
@@ -95,14 +110,22 @@ def main() -> None:
         run(PYTHON, "-m", "pytest", "-q")
         npm("test")
         npm("run", "build")
-    elif args.command in {"scenario", "allocation"}:
+    elif args.command in {
+        "scenario",
+        "allocation",
+        "routing",
+        "inventory",
+        "replanning",
+        "benchmarking",
+    }:
         env = os.environ.copy()
         python_path = [str(ROOT / "backend")]
         if env.get("PYTHONPATH"):
             python_path.append(env["PYTHONPATH"])
         env["PYTHONPATH"] = os.pathsep.join(python_path)
-        module = "wintergrid.scenarios" if args.command == "scenario" else "wintergrid.allocation"
-        run(PYTHON, "-m", module, *args.args, env=env)
+        module = "scenarios" if args.command == "scenario" else args.command
+        module_args = ("--output", args.output) if module == "benchmarking" else args.args
+        run(PYTHON, "-m", f"wintergrid.{module}", *module_args, env=env)
     elif args.command == "db-check":
         if not 1 <= args.port <= 65535:
             parser.error("--port must be between 1 and 65535")

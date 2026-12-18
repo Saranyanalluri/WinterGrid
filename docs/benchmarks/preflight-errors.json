@@ -1,0 +1,36 @@
+{
+  "scope": "preflight lot-shaping probe",
+  "environment": {
+    "started_at": "2026-12-17T15:35:52.320242+00:00",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_processors": 12,
+    "python": "3.11.9",
+    "ortools": "9.15.6755",
+    "boto3": "1.45.2"
+  },
+  "rows": [
+    {
+      "comparison": "fixed-allocations",
+      "workload": "transport-scarcity",
+      "seed": 42,
+      "input_sha256": "7381ad0d30a7a2adcae553540cb68a5203e96150b4c64b3aaabcd94d6e397627",
+      "method": "split-lot-sensitivity",
+      "disposition": "error",
+      "validated": false,
+      "message": "DomainError: duplicate allocation ID or allocation arc",
+      "wall_seconds": 0.0005504000000655651
+    },
+    {
+      "comparison": "fixed-allocations",
+      "workload": "transport-scarcity",
+      "seed": 91,
+      "input_sha256": "788e8898444e0b883ed8312421027e30e34b3cc47dff66ee679465c1fa33df39",
+      "method": "split-lot-sensitivity",
+      "disposition": "error",
+      "validated": false,
+      "message": "DomainError: duplicate allocation ID or allocation arc",
+      "wall_seconds": 0.0005144000169821084
+    }
+  ]
+}

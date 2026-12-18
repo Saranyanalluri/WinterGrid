@@ -8,16 +8,16 @@ Target deadline **December 20, 2026**. This is the project sequence. [STATE](STA
 | P1 | Domain contracts for shelters, requests, items, stock, vehicles, volunteers, and versioned events | Valid and invalid fixture tests cover invariants, units, and event identity |
 | P2 | Seeded synthetic Delhi scenarios and provenance metadata | Same seed and fixture version reproduce inputs, with synthetic data visibly labeled |
 | P3 | Urgency-aware allocation, three baselines, and OR-Tools CP-SAT allocation | Independently validated plans, exhaustive tiny-instance oracle, and seeded comparisons |
-| P4 | Atomic inventory reservation, release, and fulfillment | Concurrent and replay tests prove all-or-nothing updates and no oversubscription |
-| P5 | DynamoDB repository, local bootstrap, and fixture loading | Local integration checks for repository behavior and repeatable seed/reset |
-| P6 | Travel matrix interface, fixture matrices, and OSRM adapter | Deterministic local matrices, handling of unreachable pairs, and a bounded adapter check |
-| P7 | Capacity-constrained routing and nearest-feasible baseline | Route tests enforce load bounds and expose stops that cannot be served |
-| P8 | Plan orchestration with versioned snapshots and deterministic reason codes | Replayed inputs reproduce canonical explanation records and audit fields |
-| P9 | Disruption ingestion, manual events, and Open-Meteo adapter | Duplicate, stale, and provider-failure cases verified with recorded fixtures |
-| P10 | Dynamic replanning with dispatch state and plan version checks | Scenario replay preserves completed work and rejects stale updates |
-| P11 | Coordinator dashboard using React and Leaflet/OpenStreetMap | Interactive plan, map, inventory, and disruption views with offline fallback |
-| P12 | Shelter workflow | Request, revised demand, and receipt work through the UI and API |
-| P13 | Volunteer workflow | Assignment, acknowledgement, and delivery status enforce valid transitions |
-| P14 | Reproducible benchmark suite | Versioned inputs and commands report baseline and optimizer metrics from actual runs |
-| P15 | AWS SAM integration for API Gateway, Lambda, EventBridge, and DynamoDB | SAM validation and local invocation cover API and event paths, with documented cloud resource wiring |
-| P16 | End-to-end testing and handoff | Playwright local scenarios, setup validation on both platforms, benchmark artifacts, and known limitations |
+| P4 | Capacity-constrained pickup and delivery routing with OR-Tools RoutingModel and three baselines | Independently replayed routes, explicit unassigned quantities, and seeded comparisons |
+| P5 | DynamoDB repository, atomic inventory reservation, expiration, release, and fulfillment | Real local integration, contention reconciliation, and durable idempotency and audit tests |
+| P6 | Disruption-aware incremental replanning and atomic plan publication | DynamoDB Local replay, stale-version rejection, preservation of collected and delivered work, and comparisons with full and static baselines |
+| P7 | Versioned FastAPI REST API, role-scoped queries, and durable operation execution | Exported API contract and DynamoDB Local verification of the reservation and disruption workflow |
+| P8 | SAM infrastructure, asynchronous operation dispatch and recovery, and Amplify build configuration | Local handler replay and recovery, SAM validation, native Linux image verification, and measured artifact sizes |
+| P9 | Frontend UI/UX foundation and typed API integration | Responsive shell and navigation, read-only operational views, session handling, and operation-status polling |
+| P10 | Interactive dashboard, Operations Map, and disruption controls | Manual browser planning retry and basemap toggle with overlay preservation passed. Coordinator recovery alert and plan 2 → 3 observed. Full browser visual and keyboard checklist remains open. |
+| P11 | Shelter and volunteer portals and coordinator oversight | Manual browser collection, protected handoff, availability restoration, receipt and inventory reconciliation passed. Full browser visual and keyboard checklist remains open. |
+| P12 | Optional weather and road integrations, persistent cache, and provenance visualization | Fixture-driven provider, OR-Tools and recovery checks passed against DynamoDB Local. All 246 backend tests passed. Bounded live-provider attempts were blocked by outbound socket permissions. [P12 verification](PROVIDERS.md#verification-scope) |
+| P13 | Comparative synthetic benchmarking and Analytics workspace | Frozen paired allocation, routing and disruption comparisons with validated plans, preserved unfavorable runs, and reproducible raw exports and charts |
+| P14 | Security and production readiness | Local release verification complete. SAM BuildKit image and native checks passed, Linux integration passed 20/20, and paired scans and manual dependency audits are recorded. Broader browser checklist and confirmation of the final labels remain open. [Release evidence](SECURITY.md#p14-final-predeployment-evidence) · [Reliability](RELIABILITY.md) · [Browser checklist](FRONTEND.md#p14-browser-verification) |
+| P15 | Authorized AWS environment activation and deployment verification | Restricted synthetic pilot runbook and estimate prepared. Provisioning and hosted checks await separate approval. [Pilot runbook](P15_DEPLOYMENT.md) |
+| P16 | End-to-end testing, volunteer workflow hardening, and handoff | Playwright local scenarios, assignment acknowledgement and delivery retry verification, setup validation on both platforms, benchmark artifacts, and known limitations |

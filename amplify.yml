@@ -1,0 +1,19 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 24 || (nvm install 24 && nvm use 24)
+        - cd frontend
+        - npm ci --no-audit --no-fund
+    build:
+      commands:
+        - test -n "$VITE_API_BASE_URL"
+        - npm run build
+  artifacts:
+    baseDirectory: frontend/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - frontend/node_modules/**/*
