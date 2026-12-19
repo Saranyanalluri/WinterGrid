@@ -4,12 +4,31 @@
 
 ![Synthetic data](https://img.shields.io/badge/data-synthetic-176B68)
 ![Backend — 271 tests passed](https://img.shields.io/badge/backend-271%20tests%20passed-217A46)
-![Frontend — 36 tests passed](https://img.shields.io/badge/frontend-36%20tests%20passed-217A46)
+![Frontend — 40 tests passed](https://img.shields.io/badge/frontend-40%20tests%20passed-217A46)
 ![AWS deployment — pending approval](https://img.shields.io/badge/AWS%20deployment-pending%20approval-A66B13)
 
 WinterGrid is an event-driven system for planning winter relief deliveries across a **synthetic Delhi-area scenario**. It allocates stock by urgency and fairness, routes vehicles around capacity and deadlines, and adjusts the plan when a volunteer or road becomes unavailable. A shared ledger records which supplies are available, reserved, in transit, or delivered.
 
-[Run locally](#run-locally) · [Try the demo](#try-the-demo) · [See the benchmarks](#benchmarks) · [Read the AWS pilot runbook](docs/P15_DEPLOYMENT.md)
+[Demo video](#demo-video) · [Quick start](#quick-start-one-command-demo) · [Run locally](#run-locally) · [Try the demo](#try-the-demo) · [See the benchmarks](#benchmarks) · [Pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md) · [Read the AWS pilot runbook](docs/P15_DEPLOYMENT.md)
+
+## Demo video
+
+[![WinterGrid demo: plan, disruption and automatic re-plan](docs/media/wintergrid-demo.gif)](docs/media/wintergrid-demo.mp4)
+
+A 90-second walkthrough on synthetic data: urgency-first planning, the operations map, a volunteer cancelling, automatic re-planning and the audit trail. [Watch the full-resolution video (MP4)](docs/media/wintergrid-demo.mp4).
+
+## Quick start: one-command demo
+
+Want to see it in under five minutes? The demo needs only **Python 3.11** and **Node.js 22.12+, 24 or 26**. Docker, DynamoDB Local, cloud credentials and hand-made tokens are not needed.
+
+| Step | Windows PowerShell | Linux / macOS |
+| --- | --- | --- |
+| 1. Install pinned dependencies (once) | `py -3.11 scripts/dev.py setup --optimization` | `python3.11 scripts/dev.py setup --optimization` |
+| 2. Launch API, seed data and UI | `py -3.11 scripts/dev.py demo` | `python3.11 scripts/dev.py demo` |
+
+The launcher starts the API on an **in-memory store** that keeps the same atomic, version-checked commit contract as DynamoDB. It seeds the synthetic seed-42 scenario, creates fresh per-run tokens and opens the app at `http://127.0.0.1:5173`. Choose **Sign in** and pick a **demo persona**: the coordinator, a shelter or a volunteer. Then follow [Try the demo](#try-the-demo). Data resets when you press Ctrl+C. Use `--preset medium` or `--preset large` for bigger scenarios.
+
+> The in-memory mode and persona buttons are local only. The API refuses in-memory storage outside local mode, and production frontend builds drop the persona list. Benchmarks and contention results in this README were measured against DynamoDB Local, so use the full setup below to reproduce them.
 
 ## The problem
 
@@ -259,7 +278,9 @@ Open [the local frontend](http://127.0.0.1:5173) and choose **Sign in**. Paste t
 
 ### Try the demo
 
-1. In **Delivery Plans**, select only **Shelter 001 · Blanket**. Review and confirm the submission, then choose **Run or resume locally**. Inspect the route, assigned volunteer and reservation in **Operations Map**.
+With `scripts/dev.py demo`, each sign-in below is a click on the matching **demo persona**. Use a separate browser tab for each role, because sessions are kept per tab.
+
+1. In **Delivery Plans**, select only **Shelter 001 · Blanket**. **Critical and high** and **All by urgency** select larger batches in one click. Review and confirm the submission, then choose **Run or resume locally**. Inspect the route, assigned volunteer and reservation in **Operations Map**.
 2. In another tab, use the token for that volunteer's ID. Confirm collection, report a disruption and run the operation from the volunteer tracker.
 3. As coordinator, inspect the revised plan and the protected booking in the recovery alert. As the volunteer, confirm handoff and return to available.
 4. Sign in as `shelter-001` and record receipt. As coordinator, inspect the inventory totals and audit history. The [manual browser guide](docs/FRONTEND.md#p14-browser-verification) has additional map and keyboard checks.
@@ -355,7 +376,7 @@ scripts/            Cross-platform setup, verification and release commands
 | Architecture and API | [Architecture](docs/ARCHITECTURE.md), [domain](docs/DOMAIN.md), [decisions](docs/DECISIONS.md), [REST API](docs/API.md), [OpenAPI contract](docs/openapi.json) |
 | Data, optimization and custody | [Datasets](docs/DATASETS.md), [allocation](docs/OPTIMIZATION.md), [routing](docs/ROUTING.md), [inventory](docs/INVENTORY.md), [replanning](docs/REPLANNING.md) |
 | Frontend and evaluation | [Frontend](docs/FRONTEND.md), [providers](docs/PROVIDERS.md), [benchmarks](docs/BENCHMARKS.md), [testing](docs/TESTING.md) |
-| Security and rollout | [Security](docs/SECURITY.md), [reliability](docs/RELIABILITY.md), [AWS](docs/AWS.md), [P15 runbook](docs/P15_DEPLOYMENT.md) |
+| Security and rollout | [Security](docs/SECURITY.md), [reliability](docs/RELIABILITY.md), [AWS](docs/AWS.md), [pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md), [demo script](docs/DEMO_SCRIPT.md), [P15 runbook](docs/P15_DEPLOYMENT.md) |
 
 ## Contributing
 

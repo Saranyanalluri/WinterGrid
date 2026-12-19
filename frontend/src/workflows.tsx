@@ -86,6 +86,18 @@ function Submission({ context, title, details, submit, onDismiss }: {
   </Modal>;
 }
 
+const urgencyRank: Record<string, number> = { critical: 0, high: 1, normal: 2, low: 3 };
+
+/** Pick request IDs most-urgent first, capped at the API's 50-request limit. */
+export function urgencyFirst(
+  rows: readonly { id: string; urgency: string }[], levels?: readonly string[], limit = 50,
+) {
+  return rows.filter((row) => !levels || levels.includes(row.urgency))
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => (urgencyRank[a.row.urgency] ?? 9) - (urgencyRank[b.row.urgency] ?? 9) || a.index - b.index)
+    .slice(0, limit).map(({ row }) => row.id);
+}
+
 export function PlanWorkflow({ snapshot, context }: { snapshot: Snapshot; context: PageContext }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const [draft, setDraft] = useState<Schemas["InitialPlan"]>();
@@ -106,6 +118,11 @@ export function PlanWorkflow({ snapshot, context }: { snapshot: Snapshot; contex
     </Feedback> : !requested.length ? <Feedback title="No requests with unallocated units" />
       : <form className="card-body workflow-form" onSubmit={review}>
         <fieldset><legend>Select up to 50 requests with unallocated units</legend>
+          <div className="quick-select" role="group" aria-label="Quick selection">
+            <Button onClick={() => setChosen(urgencyFirst(requested, ["critical", "high"]))}>Critical and high</Button>
+            <Button onClick={() => setChosen(urgencyFirst(requested))}>All by urgency</Button>
+            <Button variant="quiet" disabled={!selected.length} onClick={() => setChosen([])}>Clear</Button>
+          </div>
           <div className="request-options">{requested.map((row) =>
             <label key={row.id} className="request-option">
               <input type="checkbox" checked={selected.includes(row.id)}

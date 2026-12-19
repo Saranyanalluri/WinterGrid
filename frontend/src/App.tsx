@@ -6,6 +6,8 @@ import { useOnline, useResource } from "./hooks";
 import { pageUrl, pages, readLocation, roleFromToken, visiblePages } from "./navigation";
 import type { PageId, Role, Session } from "./navigation";
 import { Workspace } from "./pages";
+import { demoIdentities } from "./demoIdentities";
+import type { DemoIdentity } from "./demoIdentities";
 import { Badge, Button, Icon, Modal, RouteBoundary, label } from "./ui";
 
 const descriptions: Record<PageId, string> = {
@@ -64,15 +66,36 @@ function SidebarFooter() {
   </div>;
 }
 
+function DemoPersonas({ personas, onConnect }: { personas: DemoIdentity[]; onConnect: (session: Session) => void }) {
+  const groups = (["coordinator", "shelter", "volunteer"] as const)
+    .map((role) => ({ role, items: personas.filter((item) => item.role === role) }))
+    .filter((group) => group.items.length);
+  return <section className="demo-personas" aria-labelledby="demo-personas-title">
+    <h3 id="demo-personas-title"><Icon name="people" size={17} />Demo personas</h3>
+    <p className="muted">Synthetic local demo. Choose who you want to act as. No token is needed.</p>
+    {groups.map((group) => <div className="persona-group" key={group.role} role="group" aria-label={label(group.role) + " personas"}>
+      {group.items.map((item) => <button type="button" key={item.subject} className={"persona " + item.role}
+        onClick={() => onConnect({ token: item.token, role: item.role, name: item.label })}>
+        <Icon name={group.role === "coordinator" ? "grid" : group.role === "shelter" ? "home" : "truck"} size={16} />
+        {item.label}
+      </button>)}
+    </div>)}
+  </section>;
+}
+
 function SessionDialog({ onDismiss, onConnect }: { onDismiss: () => void; onConnect: (session: Session) => void }) {
   const [token, setToken] = useState("");
   const [role, setRole] = useState<Role>("coordinator");
+  const [manual, setManual] = useState(demoIdentities.length === 0);
   const claim = roleFromToken(token.trim());
   function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (token.trim()) onConnect({ token: token.trim(), role: claim ?? role });
   }
   return <Modal title="Connect a session" onDismiss={onDismiss}>
+    {demoIdentities.length > 0 && <DemoPersonas personas={demoIdentities} onConnect={onConnect} />}
+    {!manual ? <button type="button" className="text-link manual-token" onClick={() => setManual(true)}>
+      Use an access token instead</button> :
     <form className="dialog-form" onSubmit={connect}>
       <p className="muted" id="token-help">Use an access token issued by your identity provider or configured for this local API. The token is kept in memory for this tab.</p>
       <label htmlFor="access-token">API access token</label>
@@ -87,7 +110,7 @@ function SessionDialog({ onDismiss, onConnect }: { onDismiss: () => void; onConn
       <p className="muted" id="role-help">The workspace view controls navigation. The API verifies access.</p>
       <div className="dialog-actions"><Button onClick={onDismiss}>Cancel</Button>
         <Button variant="primary" type="submit">Connect</Button></div>
-    </form>
+    </form>}
   </Modal>;
 }
 
@@ -167,10 +190,10 @@ export function App() {
           <span role="status"><Badge tone={system.tone}>{system.text}</Badge></span>
           <Button onClick={() => setDialog(session ? "sign-out" : "sign-in")}>
             <Icon name={session ? "people" : "enter"} size={17} />
-            {session ? label(session.role) : "Sign in"}
+            {session ? session.name ?? label(session.role) : "Sign in"}
           </Button>
           <span className="visually-hidden" role="status">
-            {session ? "Signed in as " + label(session.role) : "Signed out"}
+            {session ? "Signed in as " + (session.name ?? label(session.role)) : "Signed out"}
           </span>
         </div>
       </header>

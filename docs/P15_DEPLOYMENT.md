@@ -106,10 +106,19 @@ Upload exactly the previously scanned and native-smoke-tested SAM candidate. Do 
 
 ```powershell
 Assert-PilotAccount
-$evidence = 'test-results/predeploy-lambda-9475a6aa5abf42eab327ab75787a4ee4'
+# Use the newest release-check folder from "Final local Lambda release checks" (AWS.md).
+$evidence = (Get-ChildItem test-results -Directory -Filter 'predeploy-lambda-*' |
+    Where-Object { Test-Path (Join-Path $_.FullName 'vulnerabilities-sam.json') } |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+if (-not $evidence) { throw 'Run the final local Lambda release checks first' }
 $samScan = Get-Content "$evidence/vulnerabilities-sam.json" -Raw | ConvertFrom-Json
 $candidate = 'api:python311-amd64'
-$approvedId = 'sha256:78aeb4bd1337bf47467e4bf1d4875d7b3ca361dd8883cc9acc7f2843a6c75d13'
+$approvedId = $samScan.Metadata.ImageID
+if ($approvedId -notmatch '^sha256:[0-9a-f]{64}$') { throw 'The scan does not record an image ID' }
+Write-Host "Scanned SAM candidate: $approvedId (evidence $evidence)"
+if ((Read-Host 'Type the first 12 characters after sha256: to approve this scanned image') -cne $approvedId.Substring(7, 12)) {
+    throw 'Image approval not confirmed'
+}
 $actual = docker image inspect $candidate --format '{{.Id}} {{.Os}}/{{.Architecture}}'
 if ($LASTEXITCODE -or $samScan.Metadata.ImageID -ne $approvedId -or $actual -ne "$approvedId linux/amd64") {
     throw 'Local candidate differs from the approved scanned image'
@@ -123,7 +132,7 @@ try {
 } finally {
     Remove-Variable auth
 }
-$tag = 'p14-sam-78aeb4bd1337'
+$tag = 'p15-sam-' + $approvedId.Substring(7, 12)
 docker image tag $candidate "${repo}:$tag"
 if ($LASTEXITCODE) { throw 'Candidate tag failed' }
 docker image push --platform linux/amd64 "${repo}:$tag"
@@ -190,7 +199,7 @@ if ($LASTEXITCODE) { throw 'Synthetic seed failed' }
 
 ## Amplify Hosting upload
 
-Build with the public API origin and upload the contents of `dist`. The Amplify branch password protects the frontend and Cognito protects API operations. [Amplify manual deployments](https://docs.aws.amazon.com/amplify/hosting/userguide/manual-deploys.html)
+Build with the public API origin, upload the contents of `dist`, then apply the headers from `customHttp.yml`. After sign-in, open the browser console on the hosted site and confirm there are no Content-Security-Policy errors for map tiles or API calls. The Amplify branch password protects the frontend and Cognito protects API operations. [Amplify manual deployments](https://docs.aws.amazon.com/amplify/hosting/userguide/manual-deploys.html)
 
 ```powershell
 $env:VITE_API_BASE_URL = $apiBase
@@ -209,6 +218,8 @@ for ($i = 0; $i -lt 40; $i++) {
     Start-Sleep -Seconds 5
 }
 if ($hostingStatus -ne 'SUCCEED') { throw "Amplify reported $hostingStatus" }
+# Manual (zip) deployments ignore customHttp.yml, so apply the hosting security headers explicitly.
+Invoke-PilotAws amplify update-app --app-id $hostApp.id --custom-headers file://customHttp.yml --query app.appId --output text
 ```
 
 ## Hosted smoke tests

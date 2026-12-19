@@ -157,6 +157,40 @@ function OperationTracker({ context, page, local = false }: { context: PageConte
   </Card>;
 }
 
+export function walkthrough(version: number) {
+  return [
+    { id: "plan", page: "plans", done: version > 1, available: true,
+      title: "Generate the first delivery plan",
+      detail: "Select requests by urgency. CP-SAT allocates stock and RoutingModel builds validated routes." },
+    { id: "map", page: "map", done: false, available: version > 1,
+      title: "Inspect routes on the Operations Map",
+      detail: "Follow each crew from collection center to shelter, with reservations and stop order." },
+    { id: "disrupt", page: "disruptions", done: version > 2, available: version > 1,
+      title: "Simulate a disruption",
+      detail: "Withdraw a volunteer or close a road. Incremental replanning protects collected cargo." },
+    { id: "audit", page: "audit", done: false, available: version > 1,
+      title: "Trace every unit in Audit History",
+      detail: "Each reservation, collection and delivery is recorded and the inventory ledger reconciles." },
+  ] as const;
+}
+
+function Walkthrough({ version }: { version: number }) {
+  const steps = walkthrough(version);
+  const next = steps.find((step) => step.available && !step.done);
+  return <Card title="Demo walkthrough" icon="arrow">
+    <ol className="walkthrough">
+      {steps.map((step, index) => <li key={step.id} className={step.done ? "done" : step === next ? "next" : undefined}>
+        <span className="step-number" aria-hidden="true">{step.done ? "✓" : index + 1}</span>
+        <span><strong>{step.available ? <a className="text-link" href={pageUrl(step.page)}>{step.title}</a> : step.title}</strong>
+          <small>{step.detail}</small>
+          {step.done && <span className="visually-hidden"> (completed)</span>}
+          {step === next && <Badge tone="success">Next</Badge>}
+        </span>
+      </li>)}
+    </ol>
+  </Card>;
+}
+
 export function CommandCenter({ context }: { context: PageContext }) {
   const { api, authenticated, online, refresh } = context;
   const { data, error } = useResource(api, overview, authenticated && online, refresh);
@@ -174,6 +208,7 @@ export function CommandCenter({ context }: { context: PageContext }) {
         </div>
         : <Access context={context} error={error} loading={!data && !error} />}
     </div>}
+    {online && authenticated && data && <Walkthrough version={data.plan.version} />}
     <div className="metrics-grid">
       <Metric title="Shelters" icon="home" value={online ? data?.shelters : undefined} detail="Registered relief locations" />
       <Metric title="Volunteers" icon="people" value={online ? data?.volunteers : undefined} detail="Registered relief crew" />

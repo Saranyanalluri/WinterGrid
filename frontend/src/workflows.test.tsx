@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import { fixture } from "./operations.fixture";
 import { RecoveryAlerts } from "./operationsMap";
-import { disruptionPayload, OperationComparison, solverLabel } from "./workflows";
+import { disruptionPayload, OperationComparison, solverLabel, urgencyFirst } from "./workflows";
 
 test("versions disruption events using the authoritative plan and event cursor", () => {
   const unavailable = disruptionPayload(fixture, "test-op", { type: "volunteer.unavailable", volunteer: "v1" });
@@ -48,4 +48,14 @@ test("labels a failed initial plan as planning and shows the unchanged version",
   expect(html).not.toContain("Before and after disruption");
   expect(html).toContain("Plan version 1 → 1");
   expect(html).toContain("No solver result");
+});
+
+test("quick selection orders requests by urgency and respects the 50-request cap", () => {
+  const rows = [
+    { id: "a", urgency: "low" }, { id: "b", urgency: "critical" },
+    { id: "c", urgency: "high" }, { id: "d", urgency: "critical" }, { id: "e", urgency: "normal" },
+  ];
+  expect(urgencyFirst(rows)).toEqual(["b", "d", "c", "e", "a"]);
+  expect(urgencyFirst(rows, ["critical", "high"])).toEqual(["b", "d", "c"]);
+  expect(urgencyFirst(Array.from({ length: 60 }, (_, i) => ({ id: "r" + i, urgency: "normal" })))).toHaveLength(50);
 });
