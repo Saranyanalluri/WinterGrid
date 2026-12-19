@@ -9,7 +9,7 @@
 
 WinterGrid is an event-driven system for planning winter relief deliveries across a **synthetic Delhi-area scenario**. It allocates stock by urgency and fairness, routes vehicles around capacity and deadlines, and adjusts the plan when a volunteer or road becomes unavailable. A shared ledger records which supplies are available, reserved, in transit, or delivered.
 
-[Quick start](#quick-start-one-command-demo) · [Run locally](#run-locally) · [Try the demo](#try-the-demo) · [See the benchmarks](#benchmarks) · [Read the AWS pilot runbook](docs/P15_DEPLOYMENT.md)
+[Quick start](#quick-start-one-command-demo) · [Run locally](#run-locally) · [Try the demo](#try-the-demo) · [See the benchmarks](#benchmarks) · [Pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md) · [Read the AWS pilot runbook](docs/P15_DEPLOYMENT.md)
 
 ## Quick start: one-command demo
 
@@ -370,7 +370,7 @@ scripts/            Cross-platform setup, verification and release commands
 | Architecture and API | [Architecture](docs/ARCHITECTURE.md), [domain](docs/DOMAIN.md), [decisions](docs/DECISIONS.md), [REST API](docs/API.md), [OpenAPI contract](docs/openapi.json) |
 | Data, optimization and custody | [Datasets](docs/DATASETS.md), [allocation](docs/OPTIMIZATION.md), [routing](docs/ROUTING.md), [inventory](docs/INVENTORY.md), [replanning](docs/REPLANNING.md) |
 | Frontend and evaluation | [Frontend](docs/FRONTEND.md), [providers](docs/PROVIDERS.md), [benchmarks](docs/BENCHMARKS.md), [testing](docs/TESTING.md) |
-| Security and rollout | [Security](docs/SECURITY.md), [reliability](docs/RELIABILITY.md), [AWS](docs/AWS.md), [P15 runbook](docs/P15_DEPLOYMENT.md) |
+| Security and rollout | [Security](docs/SECURITY.md), [reliability](docs/RELIABILITY.md), [AWS](docs/AWS.md), [pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md), [P15 runbook](docs/P15_DEPLOYMENT.md) |
 
 ## Contributing
 
