@@ -55,21 +55,11 @@ npm.cmd --prefix frontend run build
 
 ## 4. Rebuild, test and scan the backend image
 
-The backend changed after the last approved image, so the image pinned in the runbook (`sha256:78aeb4bd…`) no longer matches the code. **Do not deploy the old image.**
+The backend changed after the last approved image (`sha256:78aeb4bd…`), so build and scan a new one. **Do not deploy the old image.**
 
 - [ ] Run every command in [Final local Lambda release checks](AWS.md#final-local-lambda-release-checks). Each step must finish without an error.
 - [ ] The integration log shows **zero skips**.
-- [ ] Record the new values for the runbook:
-
-```powershell
-docker image inspect api:python311-amd64 --format '{{.Id}}'   # new $approvedId
-$release                                                      # new $evidence folder
-```
-
-- [ ] In [P15_DEPLOYMENT.md](P15_DEPLOYMENT.md), section "ECR and backend change set", replace:
-  - `$evidence` with the new `test-results/predeploy-lambda-…` folder,
-  - `$approvedId` with the new image ID,
-  - `$tag` with a new tag, for example `p15-sam-<first 12 characters of the new ID>`.
+- [ ] Keep the new `test-results/predeploy-lambda-…` folder. The runbook now reads the newest scanned image ID from it automatically and asks you to confirm its first 12 characters. No manual edits are needed.
 
 ## 5. Approve the scan results
 
@@ -91,19 +81,13 @@ $release                                                      # new $evidence fo
 - [ ] Every row is filled in and approved by the person responsible for the AWS account.
 - [ ] Your IAM Identity Center permission set can create CloudFormation, IAM roles, Lambda, API Gateway, DynamoDB, EventBridge, SQS, SNS, CloudWatch, ECR, Cognito, Amplify and Budgets resources.
 
-## 7. Plan the security headers for the zip upload
+## 7. Security headers
 
-The runbook uploads the frontend as a zip. Amplify ignores `customHttp.yml` for zip uploads, so add the headers with one command. Run it after the runbook's "Amplify Hosting upload" step, in the same PowerShell window:
-
-```powershell
-Invoke-PilotAws amplify update-app --app-id $hostApp.id --custom-headers (Get-Content customHttp.yml -Raw) --query app.appId
-```
-
-- [ ] This command is added to your deployment notes.
+- [ ] Nothing to do. The runbook's "Amplify Hosting upload" step now applies `customHttp.yml` with `amplify update-app --custom-headers file://customHttp.yml`.
 
 ## 8. Deploy and verify
 
-- [ ] Follow [P15_DEPLOYMENT.md](P15_DEPLOYMENT.md) from top to bottom, with the updated image values from step 4.
+- [ ] Follow [P15_DEPLOYMENT.md](P15_DEPLOYMENT.md) from top to bottom.
 - [ ] Every smoke test in "Hosted smoke tests" passes. The final inventory must show 184 available, 0 reserved, 0 in transit, 10 delivered and 194 received.
 - [ ] Open the hosted site, press F12 and check the Console. There must be no Content-Security-Policy errors, and map tiles and API data must load.
 - [ ] The test SNS email reached the operator.
