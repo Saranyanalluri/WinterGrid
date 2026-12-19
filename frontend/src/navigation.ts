@@ -1,5 +1,5 @@
 ﻿export type Role = "coordinator" | "shelter" | "volunteer";
-export type Session = { token: string; role: Role };
+export type Session = { token: string; role: Role; name?: string };
 
 export function roleFromToken(token: string): Role | undefined {
   try {

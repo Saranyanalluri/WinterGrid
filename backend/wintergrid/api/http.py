@@ -24,7 +24,7 @@ from wintergrid.domain.resources import Shelter
 from wintergrid.inventory import Reserve, Transition, TransitionKind
 from wintergrid.inventory.dynamo import DynamoRepository
 from wintergrid.inventory.models import AuditEntry, ReservationBatch
-from wintergrid.inventory.repository import StorageError, WriteConflict
+from wintergrid.inventory.repository import InMemoryRepository, StorageError, WriteConflict
 from wintergrid.inventory.settings import DynamoSettings
 from wintergrid.providers.models import ProviderStatus, RefreshResult
 from wintergrid.replanning.models import ProcessedEvent
@@ -78,6 +78,13 @@ HOST = re.compile(rb"(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\])(?::([0-9]{1,5}))?")
 Offset = Annotated[int, Query(ge=0)]
 Limit = Annotated[int, Query(ge=1, le=100)]
 Bearer = HTTPBearer(auto_error=False)
+# Operational responses are private and must not be sniffed, framed or cached by intermediaries.
+SECURITY_HEADERS = (
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"cache-control", b"no-store"),
+)
 
 
 class Principal(Snapshot):
@@ -113,9 +120,11 @@ class RequestBoundary:
             nonlocal response_started
             if message["type"] == "http.response.start":
                 response_started = True
+                existing = {name.lower() for name, _ in message.get("headers", [])}
                 message["headers"] = [
                     *message.get("headers", []),
                     (b"x-correlation-id", correlation.encode()),
+                    *(header for header in SECURITY_HEADERS if header[0] not in existing),
                 ]
                 LOGGER.info(
                     json.dumps(
@@ -253,15 +262,22 @@ def create_app(application=None, *, settings=None, resolve_identity=None, dispat
         }
         if any(len(token) < 32 or not token.isascii() for token in tokens):
             raise ValueError("demo bearer tokens must be ASCII and at least 32 characters")
+    storage = os.getenv("WINTERGRID_STORAGE", "dynamodb")
+    if storage not in {"dynamodb", "memory"}:
+        raise ValueError("WINTERGRID_STORAGE must be dynamodb or memory")
+    if storage == "memory" and settings.mode != "local":
+        raise ValueError("in-memory storage requires local mode")
     if application is None:
         allocation_seconds = float(os.getenv("WINTERGRID_API_ALLOCATION_SECONDS", "3"))
         routing_seconds = float(os.getenv("WINTERGRID_API_ROUTING_SECONDS", "1"))
         if not 0 <= allocation_seconds <= 60 or not 0 <= routing_seconds <= 60:
             raise ValueError("solver budgets must be between zero and 60 seconds")
         if settings.mode == "local":
-            application = Application(
-                DynamoRepository(settings), allocation_seconds, routing_seconds
-            )
+            # The in-memory repository keeps the same atomic, versioned commit contract as
+            # DynamoDB. It lets reviewers run the full workflow without Docker; data is lost
+            # when the process exits.
+            repository = InMemoryRepository() if storage == "memory" else DynamoRepository(settings)
+            application = Application(repository, allocation_seconds, routing_seconds)
         else:
             # Bind the SDK at request time so the Lambda host supplies its credentials.
             def application_factory():

@@ -944,3 +944,47 @@ def test_published_benchmark_report_is_coordinator_only(api):
         "fixed-allocations",
         "disruption",
     }
+
+
+def test_api_responses_carry_security_headers(api):
+    client, *_ = api
+    response = client.get(BASE + "/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "no-referrer"
+    assert response.headers["cache-control"] == "no-store"
+    rejected = client.get(BASE + "/inventory")
+    assert rejected.status_code == 401
+    assert rejected.headers["x-content-type-options"] == "nosniff"
+
+
+def test_in_memory_storage_runs_the_seeded_demo_without_dynamodb(monkeypatch):
+    monkeypatch.setenv("WINTERGRID_DATABASE_MODE", "local")
+    monkeypatch.setenv("WINTERGRID_STORAGE", "memory")
+    monkeypatch.setenv("WINTERGRID_DEMO_AUTH", "1")
+    monkeypatch.setenv(
+        "WINTERGRID_DEMO_TOKENS",
+        json.dumps({COORDINATOR: {"role": "coordinator", "subject": "coordinator"}}),
+    )
+    monkeypatch.setenv("WINTERGRID_CORS_ORIGINS", "")
+    monkeypatch.setenv("WINTERGRID_OPEN_METEO", "0")
+    monkeypatch.setenv("WINTERGRID_OSRM_DEMO", "0")
+    # Point at a closed port: memory mode must never contact DynamoDB.
+    monkeypatch.setenv("WINTERGRID_DYNAMODB_ENDPOINT", "http://127.0.0.1:9")
+    with TestClient(create_app(), raise_server_exceptions=False) as client:
+        assert call(client, "GET", "/ready")["initialized"] is False
+        initialize(client)
+        assert call(client, "GET", "/ready")["initialized"] is True
+        dashboard = Dashboard.model_validate(call(client, "GET", "/dashboard"))
+        assert dashboard.synthetic and dashboard.shelters > 0
+
+
+@pytest.mark.parametrize(("mode", "storage"), [("cloud", "memory"), ("local", "sqlite")])
+def test_rejects_unsupported_storage_configuration(monkeypatch, mode, storage):
+    monkeypatch.setenv("WINTERGRID_DATABASE_MODE", mode)
+    monkeypatch.setenv("WINTERGRID_STORAGE", storage)
+    monkeypatch.setenv("WINTERGRID_DEMO_AUTH", "0")
+    if mode == "cloud":
+        monkeypatch.delenv("WINTERGRID_DYNAMODB_ENDPOINT", raising=False)
+    with pytest.raises(ValueError, match="(?i)storage"):
+        create_app()
