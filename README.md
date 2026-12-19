@@ -370,7 +370,7 @@ scripts/            Cross-platform setup, verification and release commands
 | Architecture and API | [Architecture](docs/ARCHITECTURE.md), [domain](docs/DOMAIN.md), [decisions](docs/DECISIONS.md), [REST API](docs/API.md), [OpenAPI contract](docs/openapi.json) |
 | Data, optimization and custody | [Datasets](docs/DATASETS.md), [allocation](docs/OPTIMIZATION.md), [routing](docs/ROUTING.md), [inventory](docs/INVENTORY.md), [replanning](docs/REPLANNING.md) |
 | Frontend and evaluation | [Frontend](docs/FRONTEND.md), [providers](docs/PROVIDERS.md), [benchmarks](docs/BENCHMARKS.md), [testing](docs/TESTING.md) |
-| Security and rollout | [Security](docs/SECURITY.md), [reliability](docs/RELIABILITY.md), [AWS](docs/AWS.md), [pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md), [P15 runbook](docs/P15_DEPLOYMENT.md) |
+| Security and rollout | [Security](docs/SECURITY.md), [reliability](docs/RELIABILITY.md), [AWS](docs/AWS.md), [pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md), [demo script](docs/DEMO_SCRIPT.md), [P15 runbook](docs/P15_DEPLOYMENT.md) |
 
 ## Contributing
 
