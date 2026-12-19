@@ -35,7 +35,7 @@ Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
 
 ## 3. Run the full test suite against DynamoDB Local
 
-This run was skipped on December 19 because Docker was unavailable. It must report **zero skips**.
+This passed on December 19 (**276 passed, 0 skipped**, DynamoDB Local via Java). Rerun it if any code changes after that. It must report **zero skips**.
 
 ```powershell
 docker compose up -d dynamodb
