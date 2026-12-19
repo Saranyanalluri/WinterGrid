@@ -1,8 +1,16 @@
 # Project state
 
-**Updated December 18, 2026** · **Deadline December 20, 2026**
+**Updated December 19, 2026** · **Deadline December 20, 2026**
 
 P0–P11 are implemented. Manual browser verification passed the P10 planning retry and basemap toggle and the P11 custody, recovery, delivery and receipt flow. The broader desktop and mobile visual and keyboard checklist and browser confirmation of the latest text and status changes remain pending. P12 passed backend regression and DynamoDB Local cache verification with substituted provider responses. Live provider verification remains blocked by outbound socket permissions. P13 comparative benchmarking and Analytics passed verification. P14 local release verification is complete. The final SAM BuildKit build, Linux integration, native solver smoke and runtime pip check passed. Both scans of the final runtime and SAM candidate have 382 matching findings. The final manual Python and npm audits reported zero known vulnerabilities in their dependency scope. The [P15 synthetic pilot runbook](P15_DEPLOYMENT.md) is prepared and awaits approval of the account, region, cost and residual findings. P16 remains pending.
+
+## v1.0.0 local release complete
+
+The owner confirmed the AWS Free plan, a zero current bill, and credit eligibility for the core services. PR #1 passed all four GitHub checks and merged as `b719952`. On Windows, the merged revision passed 276 backend tests with zero skips, 40 frontend tests, dependency audits, the production build, and the local one-command demo check.
+
+The reviewed release passed SAM validation and BuildKit build, Linux integration (20 passed, zero skips), native OR-Tools, runtime dependency checks, and OCI manifest verification. Trivy reported 386 findings on the exact SAM candidate, including 2 critical and 78 high. The account owner confirmed 10 unreserved Lambda slots. The existing shared pool cannot isolate the API and recovery functions from worker bursts with API throttling alone. The [local hackathon submission](HACKATHON_SUBMISSION.md) is prepared, and the exact release candidate returned HTTP 200 in SAM Local. No AWS resources or permissions changed.
+
+The release demo passed through the running Vite proxy on the reviewed revision. The seed-42 workflow advanced from plan 1 to 3, denied cross-role access, preserved the volunteers' collected cargo through disruption, and recorded delivery and shelter receipt. The stock reconciled at 184 available, 0 reserved, 0 in transit, 10 delivered, and 194 received. The 88-second video covers the relief scenario, optimization, replanning, and audit history. The submission supplies separate AWS SAM evidence. Hosted AWS deployment is unverified due to the account's Lambda concurrency quota.
 
 ## Evidence
 

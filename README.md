@@ -3,19 +3,19 @@
 **Every blanket. Where it matters most.**
 
 ![Synthetic data](https://img.shields.io/badge/data-synthetic-176B68)
-![Backend — 271 tests passed](https://img.shields.io/badge/backend-271%20tests%20passed-217A46)
+![Backend — 276 tests passed](https://img.shields.io/badge/backend-276%20tests%20passed-217A46)
 ![Frontend — 40 tests passed](https://img.shields.io/badge/frontend-40%20tests%20passed-217A46)
-![AWS deployment — pending approval](https://img.shields.io/badge/AWS%20deployment-pending%20approval-A66B13)
+![AWS SAM — locally verified](https://img.shields.io/badge/AWS%20SAM-verified%20locally-176B68)
 
 WinterGrid is an event-driven system for planning winter relief deliveries across a **synthetic Delhi-area scenario**. It allocates stock by urgency and fairness, routes vehicles around capacity and deadlines, and adjusts the plan when a volunteer or road becomes unavailable. A shared ledger records which supplies are available, reserved, in transit, or delivered.
 
-[Demo video](#demo-video) · [Quick start](#quick-start-one-command-demo) · [Run locally](#run-locally) · [Try the demo](#try-the-demo) · [See the benchmarks](#benchmarks) · [Pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md) · [Read the AWS pilot runbook](docs/P15_DEPLOYMENT.md)
+[Demo video](#demo-video) · [Quick start](#quick-start-one-command-demo) · [Run locally](#run-locally) · [See the benchmarks](#benchmarks) · [Hackathon submission and AWS SAM commands](docs/HACKATHON_SUBMISSION.md)
 
 ## Demo video
 
 [![WinterGrid demo: plan, disruption and automatic re-plan](docs/media/wintergrid-demo.gif)](docs/media/wintergrid-demo.mp4)
 
-A 90-second walkthrough on synthetic data: urgency-first planning, the operations map, a volunteer cancelling, automatic re-planning and the audit trail. [Watch the full-resolution video (MP4)](docs/media/wintergrid-demo.mp4).
+The 88-second captioned clip shows the synthetic relief scenario, urgency-first planning, volunteer withdrawal, replanning, and the audit trail. AWS SAM usage is demonstrated separately in the submission instructions. [Video (MP4)](docs/media/wintergrid-demo.mp4) · [Local AWS SAM commands](docs/HACKATHON_SUBMISSION.md#aws-sam-demonstration)
 
 ## Quick start: one-command demo
 
@@ -25,6 +25,8 @@ Want to see it in under five minutes? The demo needs only **Python 3.11** and **
 | --- | --- | --- |
 | 1. Install pinned dependencies (once) | `py -3.11 scripts/dev.py setup --optimization` | `python3.11 scripts/dev.py setup --optimization` |
 | 2. Launch API, seed data and UI | `py -3.11 scripts/dev.py demo` | `python3.11 scripts/dev.py demo` |
+
+Run these commands from the repository root. On Windows, an existing environment can launch the demo with `.\.venv\Scripts\python.exe scripts/dev.py demo`.
 
 The launcher starts the API on an **in-memory store** that keeps the same atomic, version-checked commit contract as DynamoDB. It seeds the synthetic seed-42 scenario, creates fresh per-run tokens and opens the app at `http://127.0.0.1:5173`. Choose **Sign in** and pick a **demo persona**: the coordinator, a shelter or a volunteer. Then follow [Try the demo](#try-the-demo). Data resets when you press Ctrl+C. Use `--preset medium` or `--preset large` for bigger scenarios.
 
@@ -180,10 +182,10 @@ Full recomputation exceeded the **100-action atomic transaction limit** in all 1
 
 | Check | Recorded result |
 | --- | --- |
-| Application regression | **271 backend tests**, zero skips against DynamoDB Local. **36 frontend tests** with an inherited API URL deliberately set. Ruff, `pip check`, TypeScript, OpenAPI consistency and production build passed. |
-| Manual browser workflow | Initial-plan retry and basemap fallback passed. The volunteer collected **10 blankets**, retained custody through plan **2 → 3**, completed delivery and returned to available. The shelter recorded receipt. Final inventory was **184 available, 0 reserved, 0 in transit, 10 delivered, 194 received**. |
+| Application regression | **276 backend tests**, zero skips against DynamoDB Local, and **40 frontend tests**. Ruff, `pip check`, TypeScript, OpenAPI consistency, production build and dependency audits passed. |
+| Local demo workflow | Through the running demo's Vite API proxy, the coordinator planned and polled the operation, the volunteer collected **10 blankets** and retained custody through plan **2 → 3**, and the shelter confirmed receipt. A different volunteer's writes and reads were denied. Final inventory was **184 available, 0 reserved, 0 in transit, 10 delivered, 194 received**. |
 | Independent contention | **128 requests** across eight processes, with **122 overlapping**. **37 accepted**, **91 stock/demand rejections**, **217 conflicts retried** and **17.09 requests/s**. p50/p95/p99 were **5.90 / 6.73 / 6.98 s**. Inventory reconciled with no duplicate reservations, negative stock or partial writes. |
-| Linux release | SAM BuildKit build, native solver smoke and candidate `pip check` passed. **20 integration tests passed in 8.91 s**. |
+| Linux release | SAM BuildKit build, native solver smoke, candidate `pip check`, and **20 integration tests** in 8.58 s passed. The exact candidate returned HTTP 200 in AWS SAM Local. |
 
 [Project state](docs/STATE.md) · [Reliability measurements](docs/RELIABILITY.md) · [Release evidence](docs/SECURITY.md#p14-final-predeployment-evidence)
 
@@ -314,21 +316,13 @@ API Gateway verifies signed Cognito access tokens in the cloud design. The backe
 
 A job is persisted before dispatch. Conditional leases and the due-operation index make missed or interrupted work eligible for recovery. Replay returns durable receipts, and atomic transactions reject partial or oversized publication. These checks ran with DynamoDB Local and fixture AWS events. [Security](docs/SECURITY.md) · [Worker recovery and contention](docs/RELIABILITY.md)
 
-**P14 local release verification is complete. P15 deployment awaits approval.** The final runtime and SAM candidate scans match on **382 findings**, including **2 critical, 76 high and 3 with listed fixes**. The three fix-listed rows come from pip's embedded setuptools SBOM. The affected paths are outside its vendored subset. One critical finding concerns MiniZip, which Debian Bookworm zlib does not build. The other concerns SQLite, which is present in the image. The application exposes no SQL interface. The manual Python and npm audits reported zero known vulnerabilities in their dependency scope. All container findings remain visible. Broader desktop and mobile visual and keyboard checks, confirmation of the final UI labels, and hosted security and recovery checks remain pending. [Final scan evidence](docs/SECURITY.md#p14-final-predeployment-evidence)
+**v1.0.0 is verified locally.** The reviewed runtime and SAM candidate scans match on **386 findings**, including **2 critical, 78 high and 3 with listed fixes**. The Python and npm audits reported zero known vulnerabilities in their dependency scope. Hosted AWS deployment remains unverified because the account has 10 unreserved Lambda slots and the existing worker can contend with the API and recovery jobs for those slots. [Final scan evidence](docs/SECURITY.md#reviewed-release-candidate)
 
 The [P15 deployment runbook](docs/P15_DEPLOYMENT.md) covers temporary AWS credentials, budget alerts, Cognito roles, digest-pinned ECR publication, CloudFormation review, protected Amplify hosting, synthetic smoke tests and teardown. The [local Lambda release checks](docs/AWS.md#final-local-lambda-release-checks) build with BuildKit, test on Linux and scan both image candidates. The pilot is scoped to invited users and synthetic data.
 
 ### Projected AWS operating costs
 
-The documented pilot estimate is **about USD 2.89/month** in US East (N. Virginia), before eligible allowances and tax. It is based on the following workload, with no measured AWS bill.
-
-| Component | Estimated monthly cost | Assumptions |
-| --- | ---: | --- |
-| Backend stack | $2.24 | 10,000 API requests, 100 optimization jobs, 43,200 recovery ticks, about one million DynamoDB read units and 100,000 write units, plus storage, alarms and logs. |
-| Amplify Hosting | $0.35 | 20 standard build minutes, 0.1 GB stored and 1 GB served. |
-| Cognito allowance in the estimate | $0.30 | 20 direct Essentials users at $0.015 per billable user. The runbook proposes Lite for the pilot. The selected tier and account allowances affect the bill. |
-
-API egress, SMS/email, domains and optional services can add cost. The proposed **USD 5 AWS Budget** is an alert threshold. [Cost model and pricing sources](docs/AWS.md#p15-deployment-checklist-and-pilot-estimate)
+The reviewed pilot model estimates **USD 2.60 gross per 30 days** or **USD 1.10 gross for seven days** in US East (N. Virginia). These are projections for the planned architecture. The verified demo runs locally and incurred no AWS deployment charges. [Cost model and assumptions](docs/AWS.md#p15-deployment-checklist-and-pilot-estimate)
 
 ## Scale, applications and roadmap
 

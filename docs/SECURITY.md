@@ -98,6 +98,12 @@ The December 18 manual Linux runtime build verified native CP-SAT and routing. T
 
 ## P14 final container security review
 
+### Reviewed release candidate
+
+At `b719952`, the scanned Linux amd64 SAM candidate is `sha256:5accef8e02366e744f80c6f68f348bf976c3a80bda84498b1cc3c190263f6405`. Docker reports a single OCI image manifest and 683,076,341 bytes. SAM validation, BuildKit build, native OR-Tools, dependency isolation, runtime `pip check`, and 20 Linux integration tests passed with zero skips. Raw results are under `test-results/predeploy-lambda-ee008eecac374fe28ea77bd3318d0e68`.
+
+Trivy 0.77.0 reported 386 package-advisory rows on both images. Critical stayed at 2 and high rose from 76 to 78. The refreshed database added CVE-2026-154739 and CVE-2026-154740 (high) and CVE-2026-154741 and CVE-2026-154742 (medium) on `libsqlite3-0` 3.40.1-2+deb12u2, with no Bookworm fixes listed. Eight existing glibc and Kerberos rows moved from unknown to medium. No findings disappeared, and the two critical findings and three vendored setuptools rows with listed fixes remain. WinterGrid uses DynamoDB and has no SQLite query or database-file input path in the pilot. SQLite remains installed, so the residual risk must be accepted explicitly for the restricted synthetic pilot. [Debian SQLite advisories](https://security-tracker.debian.org/tracker/CVE-2026-154739) · [CVE-2026-154740](https://security-tracker.debian.org/tracker/CVE-2026-154740) · [CVE-2026-154741](https://security-tracker.debian.org/tracker/CVE-2026-154741) · [CVE-2026-154742](https://security-tracker.debian.org/tracker/CVE-2026-154742)
+
 ### Scan baseline and comparison
 
 On December 18, 2026, manual Trivy **0.77.0** scans compared the baseline image `sha256:d838310fbb1bddc459d91682cb5d990ce7e70850ab8c758fe948e7a6e24742d9` with the rebuilt image `sha256:8f63794eb66a08c776a1059ad46abcc458180edfce6c549103f3966283551916`. Counts are package-advisory rows. A CVE can appear on several packages.
