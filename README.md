@@ -9,7 +9,13 @@
 
 WinterGrid is an event-driven system for planning winter relief deliveries across a **synthetic Delhi-area scenario**. It allocates stock by urgency and fairness, routes vehicles around capacity and deadlines, and adjusts the plan when a volunteer or road becomes unavailable. A shared ledger records which supplies are available, reserved, in transit, or delivered.
 
-[Quick start](#quick-start-one-command-demo) · [Run locally](#run-locally) · [Try the demo](#try-the-demo) · [See the benchmarks](#benchmarks) · [Pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md) · [Read the AWS pilot runbook](docs/P15_DEPLOYMENT.md)
+[Demo video](#demo-video) · [Quick start](#quick-start-one-command-demo) · [Run locally](#run-locally) · [Try the demo](#try-the-demo) · [See the benchmarks](#benchmarks) · [Pre-deploy checklist](docs/PRE_DEPLOY_CHECKLIST.md) · [Read the AWS pilot runbook](docs/P15_DEPLOYMENT.md)
+
+## Demo video
+
+[![WinterGrid demo: plan, disruption and automatic re-plan](docs/media/wintergrid-demo.gif)](docs/media/wintergrid-demo.mp4)
+
+A 90-second walkthrough on synthetic data: urgency-first planning, the operations map, a volunteer cancelling, automatic re-planning and the audit trail. [Watch the full-resolution video (MP4)](docs/media/wintergrid-demo.mp4).
 
 ## Quick start: one-command demo
 

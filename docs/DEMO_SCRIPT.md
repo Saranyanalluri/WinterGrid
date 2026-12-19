@@ -2,6 +2,8 @@
 
 Target length: **2 minutes 30 seconds**. Record on the local demo (`py -3.11 scripts/dev.py demo`) or on the deployed site. Use a 1280 × 800 browser window and a fresh start so the plan begins at version 1. All data is synthetic, so say so once.
 
+A recorded, captioned version is in [media/wintergrid-demo.mp4](media/wintergrid-demo.mp4) (1 min 28 s, synthetic data). Record a voice-over version with this script if the hackathon wants narration.
+
 ## One-line pitch
 
 > When a volunteer cancels, WinterGrid re-plans winter relief deliveries in seconds without losing a single blanket.
