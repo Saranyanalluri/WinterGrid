@@ -10,7 +10,7 @@ A recorded, captioned version is in [media/wintergrid-demo.mp4](media/wintergrid
 
 ## 30-second pitch (for the submission form or the opening)
 
-> Every winter, Delhi shelters run short of blankets while warehouses have stock promised elsewhere. Coordinators juggle spreadsheets and phone calls, and one cancelled volunteer can undo a plan. WinterGrid allocates scarce stock to the most urgent shelters first, routes volunteers around capacity and deadlines, and re-plans automatically when something changes, while keeping a record of every unit. In our benchmarks it covered all 10 critical shelters where simpler methods left 36 to 40 urgent units undelivered, with zero capacity or deadline violations.
+> Every winter, Delhi shelters run short of blankets while warehouses have stock promised elsewhere. Coordinators juggle spreadsheets and phone calls, and one cancelled volunteer can undo a plan. WinterGrid allocates scarce stock to the most urgent shelters first, routes volunteers around capacity and deadlines, and re-plans automatically when something changes, while keeping a record of every unit. On both synthetic critical-demand seeds, it covered all 10 critical shelters. The baselines had median urgency-weighted unmet demand of 36 to 40. The validated benchmark outputs had zero capacity or deadline violations.
 
 ## Video script
 

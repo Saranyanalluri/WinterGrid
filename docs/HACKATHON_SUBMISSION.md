@@ -53,6 +53,6 @@ The final demo acceptance run used the launcher and sent role-scoped HTTP reques
 - [ ] Identify AWS SAM, Lambda, DynamoDB, EventBridge, API Gateway, Cognito, and Amplify as the deployment design. Mark hosted deployment as pending.
 - [ ] State that operational data is synthetic and that hosted Cognito, EventBridge delivery, and browser checks are pending. The [release evidence](SECURITY.md#reviewed-release-candidate) records the image findings.
 
-Winter Hacks requires a public repository, a short writeup, and a public or unlisted YouTube demo under three minutes that shows AWS usage. Check the YouTube footage for the AWS demonstration and confirm participant eligibility, enrollment verification, and submission through the event form. [Official Winter Hacks rules](https://www.wemakedevs.org/aws/winter/rules)
+Winter Hacks requires a public repository, a short writeup, and a public or unlisted YouTube demo under three minutes that shows AWS usage. The linked upload is 2:57 and its public player metadata reports it playable. Check the YouTube footage for the AWS demonstration and confirm participant eligibility, enrollment verification, and submission through the event form. [Official Winter Hacks rules](https://www.wemakedevs.org/aws/winter/rules)
 
 The Free account showed 10 unreserved Lambda slots. The current worker and recovery events can contend with API requests for those slots. Per-operation leases protect the ledger, while API throttling does not limit background executions. The approved cloud pilot was not provisioned.
