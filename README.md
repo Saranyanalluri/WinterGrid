@@ -15,7 +15,7 @@ WinterGrid is an event-driven system for planning winter relief deliveries acros
 
 [![WinterGrid demo: plan, disruption and automatic re-plan](docs/media/wintergrid-demo.gif)](docs/media/wintergrid-demo.mp4)
 
-A 90-second walkthrough on synthetic data: urgency-first planning, the operations map, a volunteer cancelling, automatic re-planning and the audit trail. [Watch the full-resolution video (MP4)](docs/media/wintergrid-demo.mp4).
+A narrated 3-minute video on synthetic data covering the problem, the live workflow (urgency-first planning, operations map, volunteer cancellation, automatic re-plan, audit trail), the tech stack, the AWS serverless architecture, results and lessons. [Watch the video (MP4)](docs/media/wintergrid-demo.mp4) · [Transcript](docs/VIDEO_TRANSCRIPT.md).
 
 ## Quick start: one-command demo
 

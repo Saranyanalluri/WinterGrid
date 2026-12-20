@@ -1,0 +1,111 @@
+1
+00:00:01,000 --> 00:00:05,573
+This is WinterGrid: relief logistics for Delhi's winter night shelters.
+
+2
+00:00:06,323 --> 00:00:15,279
+Shelters need blankets and winter kits, fast. But stock is scarce, volunteers are limited, and one cancellation can undo a plan.
+
+3
+00:00:16,029 --> 00:00:23,118
+WinterGrid serves coordinators who plan deliveries, shelter staff who report needs, and volunteers who deliver.
+
+4
+00:00:23,868 --> 00:00:28,344
+Each role gets its own secure view. All demo data is synthetic.
+
+5
+00:00:29,094 --> 00:00:35,901
+The Command Center shows ten shelters, five volunteers, and 194 units of stock.
+
+6
+00:00:36,651 --> 00:00:39,577
+One click selects the most urgent requests.
+
+7
+00:00:40,327 --> 00:00:48,484
+Google OR-Tools allocates the stock, critical shelters first, then builds routes within capacity, time windows and shifts.
+
+8
+00:00:48,534 --> 00:00:53,477
+All 47 urgent units are covered, and the allocation is proven optimal.
+
+9
+00:00:54,227 --> 00:00:57,681
+The map shows every route, from warehouse to shelter.
+
+10
+00:00:58,431 --> 00:01:02,219
+Shelters track what is requested, allocated and delivered.
+
+11
+00:01:02,969 --> 00:01:07,796
+Volunteers follow their stops on their phone, and confirm each pickup and delivery.
+
+12
+00:01:08,546 --> 00:01:10,709
+Now, a volunteer cancels.
+
+13
+00:01:11,459 --> 00:01:15,234
+WinterGrid re-plans only the affected work, atomically.
+
+14
+00:01:15,984 --> 00:01:22,418
+The route moves to another volunteer. Coverage stays at 47, and nothing collected is lost.
+
+15
+00:01:23,168 --> 00:01:28,011
+Every reservation and delivery is audited, so inventory always adds up.
+
+16
+00:01:28,761 --> 00:01:37,771
+The backend is Python, with FastAPI and OR-Tools. The frontend is React and TypeScript, with Vite, Tailwind and Leaflet maps.
+
+17
+00:01:38,521 --> 00:01:43,885
+On AWS, the backend is serverless, defined as code in one SAM template.
+
+18
+00:01:43,935 --> 00:01:50,149
+Amplify hosts the app. Cognito signs users in, and API Gateway checks every token.
+
+19
+00:01:50,199 --> 00:01:57,559
+The API runs on Lambda, from an ECR container image, with DynamoDB transactions keeping stock consistent.
+
+20
+00:01:57,609 --> 00:02:03,830
+EventBridge sends planning jobs to a separate solver Lambda, so optimization never blocks the API.
+
+21
+00:02:03,880 --> 00:02:11,162
+A recovery Lambda retries stalled jobs, SQS catches failures, and CloudWatch and SNS alert the operator.
+
+22
+00:02:11,212 --> 00:02:13,524
+All for about three dollars a month.
+
+23
+00:02:14,624 --> 00:02:21,579
+In benchmarks, WinterGrid covered all ten critical shelters, where simpler methods left critical demand unmet.
+
+24
+00:02:21,629 --> 00:02:29,248
+Zero capacity or deadline violations, 18 of 18 re-plans published, and 316 tests passing.
+
+25
+00:02:30,348 --> 00:02:37,258
+Our lesson: relief logistics is less about the shortest route, and more about what happens when plans change.
+
+26
+00:02:37,308 --> 00:02:43,248
+DynamoDB's transaction limit led us to incremental re-planning, which proved faster and safer.
+
+27
+00:02:43,298 --> 00:02:48,472
+Next: a pilot with real shelter data, and SMS updates for volunteers.
+
+28
+00:02:49,572 --> 00:02:53,436
+WinterGrid. Every blanket, where it matters most.
