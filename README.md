@@ -15,7 +15,7 @@ WinterGrid is an event-driven system for planning winter relief deliveries acros
 
 [![WinterGrid demo: plan, disruption and automatic re-plan](docs/media/wintergrid-demo.gif)](docs/media/wintergrid-demo.mp4)
 
-The 88-second captioned clip shows the synthetic relief scenario, urgency-first planning, volunteer withdrawal, replanning, and the audit trail. AWS SAM usage is demonstrated separately in the submission instructions. [Video (MP4)](docs/media/wintergrid-demo.mp4) · [Local AWS SAM commands](docs/HACKATHON_SUBMISSION.md#aws-sam-demonstration)
+A narrated 2 min 56 s video on synthetic data covering the problem, the live workflow (urgency-first planning, operations map, shelter and volunteer portals, volunteer withdrawal, automatic re-plan, audit trail), the tech stack, the AWS serverless architecture, results and lessons. AWS SAM usage is demonstrated separately in the submission instructions. [Video (MP4)](docs/media/wintergrid-demo.mp4) · [Transcript](docs/VIDEO_TRANSCRIPT.md) · [Local AWS SAM commands](docs/HACKATHON_SUBMISSION.md#aws-sam-demonstration)
 
 ## Quick start: one-command demo
 

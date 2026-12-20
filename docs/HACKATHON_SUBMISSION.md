@@ -5,11 +5,11 @@
 When a volunteer withdraws, coordinators need to reroute relief supplies without losing track of stock already in someone's custody. WinterGrid uses OR-Tools to allocate scarce blankets and winter kits by urgency and route volunteers against capacity and deadlines. It replans affected work and records reservations, collection, delivery, and shelter receipt in a shared ledger. In the synthetic seed-42 walkthrough, a disruption advanced the plan from version 2 to 3 while protecting the collected load. The shelter confirmed 10 blankets and the ledger reconciled all 194 units. The FastAPI and React application has an AWS SAM design for API Gateway, Lambda, EventBridge, and DynamoDB. The Lambda image ran in AWS SAM Local, and the end-to-end browser-facing workflow ran on loopback. Hosted AWS deployment remains unverified because the account has only 10 unreserved Lambda slots.
 
 - [Source repository](https://github.com/Saranyanalluri/WinterGrid), reviewed revision `b719952`.
-- [Captioned demo video](media/wintergrid-demo.mp4), 88 seconds.
+- [Narrated, captioned demo video](media/wintergrid-demo.mp4), 2 min 56 s, with [SRT subtitles](media/wintergrid-demo.srt) and a [timestamped transcript](VIDEO_TRANSCRIPT.md).
 - [Pitch and walkthrough script](DEMO_SCRIPT.md).
 - Demo format is local. AWS SAM runs the release Lambda image on Docker, and the browser walkthrough runs on loopback. Neither needs a deployed AWS environment.
 
-The video shows the relief scenario at **0:08**, urgency-first selection and OR-Tools output at **0:25–0:42**, disruption and reassignment at **0:50–1:05**, and the audit trail around **1:11**. The separate SAM command and response below demonstrate AWS usage. The clip itself shows the local application UI.
+The video covers the project and its users at **0:05**, urgency-first selection and OR-Tools output at **0:36–0:53**, the map and the shelter and volunteer portals at **0:54–1:07**, disruption, re-plan and reassignment at **1:08–1:22**, the audit trail at **1:22**, the tech stack at **1:28**, the AWS serverless architecture at **1:38**, results at **2:14** and learning at **2:29**. The AWS section explains the SAM design and does not claim a hosted deployment. The separate SAM command and response below demonstrate AWS usage. The walkthrough shows the local application UI.
 
 ## Judge walkthrough
 
