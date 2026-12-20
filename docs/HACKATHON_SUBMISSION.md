@@ -5,11 +5,14 @@
 When a volunteer withdraws, coordinators need to reroute relief supplies without losing track of stock already in someone's custody. WinterGrid uses OR-Tools to allocate scarce blankets and winter kits by urgency and route volunteers against capacity and deadlines. It replans affected work and records reservations, collection, delivery, and shelter receipt in a shared ledger. In the synthetic seed-42 walkthrough, a disruption advanced the plan from version 2 to 3 while protecting the collected load. The shelter confirmed 10 blankets and the ledger reconciled all 194 units. The FastAPI and React application has an AWS SAM design for API Gateway, Lambda, EventBridge, and DynamoDB. The Lambda image ran in AWS SAM Local, and the end-to-end browser-facing workflow ran on loopback. Hosted AWS deployment remains unverified because the account has only 10 unreserved Lambda slots.
 
 - [Source repository](https://github.com/Saranyanalluri/WinterGrid), reviewed revision `b719952`.
+- [WinterGrid demo on YouTube](https://www.youtube.com/watch?v=ChKFABBJrXg).
 - [Captioned demo video](media/wintergrid-demo.mp4), 88 seconds.
 - [Pitch and walkthrough script](DEMO_SCRIPT.md).
 - Demo format is local. AWS SAM runs the release Lambda image on Docker, and the browser walkthrough runs on loopback. Neither needs a deployed AWS environment.
 
 The video shows the relief scenario at **0:08**, urgency-first selection and OR-Tools output at **0:25–0:42**, disruption and reassignment at **0:50–1:05**, and the audit trail around **1:11**. The separate SAM command and response below demonstrate AWS usage. The clip itself shows the local application UI.
+
+OpenAI Codex assisted with release verification, documentation, and repository preparation.
 
 ## Judge walkthrough
 
@@ -49,5 +52,7 @@ The final demo acceptance run used the launcher and sent role-scoped HTTP reques
 - [ ] Select the local demo option and include the launch command.
 - [ ] Identify AWS SAM, Lambda, DynamoDB, EventBridge, API Gateway, Cognito, and Amplify as the deployment design. Mark hosted deployment as pending.
 - [ ] State that operational data is synthetic and that hosted Cognito, EventBridge delivery, and browser checks are pending. The [release evidence](SECURITY.md#reviewed-release-candidate) records the image findings.
+
+Winter Hacks requires a public repository, a short writeup, and a public or unlisted YouTube demo under three minutes that shows AWS usage. Check the YouTube footage for the AWS demonstration and confirm participant eligibility, enrollment verification, and submission through the event form. [Official Winter Hacks rules](https://www.wemakedevs.org/aws/winter/rules)
 
 The Free account showed 10 unreserved Lambda slots. The current worker and recovery events can contend with API requests for those slots. Per-operation leases protect the ledger, while API throttling does not limit background executions. The approved cloud pilot was not provisioned.

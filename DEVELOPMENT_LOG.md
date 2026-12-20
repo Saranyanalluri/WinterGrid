@@ -1,5 +1,9 @@
 # Development log
 
+## December 20, 2026 · Repository polish
+
+- Added the YouTube demo to the README, submission package and v1.0.0 release notes. Retained the original video and preview. Repaired two stale links to the security evidence, then checked relative Markdown paths, heading anchors, and images on Windows. Verified the public repository and the requested GitHub About fields and topics. Trivy's secret scan reported zero findings across the tracked release files and the Git history snapshot. Reviewed the official Winter Hacks rules and recorded the video requirement and remaining submission checks. No application code or dependency versions changed.
+
 ## December 19, 2026 · Deployment Phase 1
 
 - On Windows 11, `aws --version` reported AWS CLI 2.44.2. `aws configure list-profiles` returned no profiles, `aws configure get region` returned no region, and `aws sts get-caller-identity` returned `NoCredentials`. Account-level financial verification remains blocked pending a signed-in billing view and CLI identity check.
@@ -158,7 +162,7 @@
 
 ### P14 dependency-remediation rerun
 
-- PyPI, the npm registry, and OSV remained unreachable over HTTPS. The patched packages could not be downloaded, and the Python and npm audits produced no reports. Existing pins and the npm lockfile were preserved. Maintainer metadata confirmed the candidate set, including FastAPI 0.165.2 to address the high-severity request-parameter advisory in the existing FastAPI pin. [Advisory table and installation commands](docs/SECURITY.md#scans-and-unresolved-advisories)
+- PyPI, the npm registry, and OSV remained unreachable over HTTPS. The patched packages could not be downloaded, and the Python and npm audits produced no reports. Existing pins and the npm lockfile were preserved. Maintainer metadata confirmed the candidate set, including FastAPI 0.165.2 to address the high-severity request-parameter advisory in the existing FastAPI pin. [Advisory table and installation commands](docs/SECURITY.md#scans-and-dependency-remediation)
 - Against the existing dependency set, all 269 backend tests passed in 88.60 s with zero skips using DynamoDB Local. Ruff, pip check, all 30 Vitest tests, the API contract check, and the production build passed. The completed contention waves were not repeated.
 - Added exact commands for the patched-stack regression and audits, [Linux build verification](docs/AWS.md#linux-build-verification-after-dependency-remediation), and [browser verification](docs/FRONTEND.md#browser-screenshots-after-dependency-remediation). No P15 work was started.
 
