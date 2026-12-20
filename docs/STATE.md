@@ -14,6 +14,8 @@ The release demo passed through the running Vite proxy on the reviewed revision.
 
 The public [submission package](HACKATHON_SUBMISSION.md) includes the YouTube demo, the original video, startup instructions and AWS SAM Local evidence. The [Winter Hacks rules](https://www.wemakedevs.org/aws/winter/rules) require AWS usage in the uploaded footage. Video-content compliance, participant eligibility, and form acceptance remain unverified.
 
+The repository lists the [MIT License](../LICENSE) for WinterGrid, with copyright attributed to the WinterGrid contributors. Existing third-party notices remain in place.
+
 ## Evidence
 
 | Check | Observed result |

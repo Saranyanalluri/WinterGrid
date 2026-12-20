@@ -6,6 +6,7 @@
 ![Backend — 276 tests passed](https://img.shields.io/badge/backend-276%20tests%20passed-217A46)
 ![Frontend — 40 tests passed](https://img.shields.io/badge/frontend-40%20tests%20passed-217A46)
 ![AWS SAM — locally verified](https://img.shields.io/badge/AWS%20SAM-verified%20locally-176B68)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 WinterGrid is an event-driven system for planning winter relief deliveries across a **synthetic Delhi-area scenario**. It allocates stock by urgency and fairness, routes vehicles around capacity and deadlines, and adjusts the plan when a volunteer or road becomes unavailable. A shared ledger records which supplies are available, reserved, in transit, or delivered.
 
@@ -379,3 +380,7 @@ scripts/            Cross-platform setup, verification and release commands
 Read [AGENTS.md](AGENTS.md) and check the [current phase](docs/STATE.md) first. Keep business rules in the existing backend and use the shared development launcher on Windows and Linux. Add regression coverage for changes to solver, custody, authorization or event behavior. If the API changes, run `.venv/bin/python scripts/dev.py api-contract docs/openapi.json` and `npm --prefix frontend run api:generate`. Use `.\.venv\Scripts\python.exe` and `npm.cmd` in PowerShell.
 
 Keep credentials, local overrides, generated test artifacts and sensitive operational records out of Git. Label synthetic fixtures and document benchmark inputs and measured results. Deployment and remote pushes require separate authorization.
+
+## License
+
+WinterGrid is available under the [MIT License](LICENSE). Third-party materials retain their existing licenses and notices.

@@ -2,6 +2,7 @@
 
 ## December 20, 2026 · Repository polish
 
+- Added the standard MIT License with 2026 copyright attributed to the WinterGrid contributors. Added the README badge and license section. Checked the documentation links and preserved existing third-party notices.
 - Added the YouTube demo to the README, submission package and v1.0.0 release notes. Retained the original video and preview. Repaired two stale links to the security evidence, then checked relative Markdown paths, heading anchors, and images on Windows. Verified the public repository and the requested GitHub About fields and topics. Trivy's secret scan reported zero findings across the tracked release files and the Git history snapshot. Reviewed the official Winter Hacks rules and recorded the video requirement and remaining submission checks. No application code or dependency versions changed.
 - YouTube's unauthenticated player data reported a playable 177-second upload. Its description identifies SAM Local, and the AWS footage remains unverified. Corrected the pitch to distinguish weighted unmet demand from physical units and clarified the historical P14 scan and P15 status in STATE.
 
